@@ -44,3 +44,10 @@ Nenhum destes controles garante ausência de falhas ou imunidade jurídica.
 Referências consultadas: [ANPD — cookies](https://www.gov.br/anpd/pt-br/assuntos/noticias/anpd-emite-recomendacoes-para-adequacao-da-pratica-de-coleta-de-cookies-do-portal-gov-br), [CDC atualizado, artigo 49](https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html), [W3C — contraste](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum) e [Google — page views](https://developers.google.com/analytics/devguides/collection/ga4/views).
 
 Correção de incorporação: X-Frame-Options SAMEORIGIN removido por impedir a prévia dentro do ChatGPT. A proteção permanece em CSP frame-ancestors, restrita ao próprio Site, https://chatgpt.com e https://www.chatgpt.com. Outros sites continuam sem autorização de enquadramento.
+
+
+## Revisão de dependências — 02/12/2026
+
+A auditoria de dependências de produção identificou seis alertas (um crítico, três altos e dois moderados). A correção validada em branch isolada atualizou Next.js para 16.4.6, Zod para 4.6.7 e dependências transitivas compatíveis. Typecheck, 392 testes, build e `npm audit --omit=dev --audit-level=high` foram aprovados; a auditoria informou zero vulnerabilidades conhecidas naquele momento. O PR #73 integrou exclusivamente `package.json` e `package-lock.json`. Não houve mudança de credenciais, dados de usuários ou regras de cobrança. Este resultado não equivale a um pentest nem a garantia de ausência de vulnerabilidades futuras.
+
+Evidência: https://github.com/JustJao1/meu-ritmo/actions/runs/46855113408
