@@ -1,8 +1,8 @@
 {
   "available": true,
-  "version": "1.0.3",
+  "version": "1.0.4",
   "minAndroid": "8.0",
-  "url": "https://github.com/JustJao1/meu-ritmo-app/releases/download/v1.0.3/Meu-Ritmo-1.0.3.apk",
-  "sha256": "05289c90bacdf129e1396ca5bc5cb1f1a5b3a5adc79aae1787723f34b1052cf1",
-  "size": 443177
+  "url": "https://github.com/JustJao1/meu-ritmo-app/releases/download/v1.0.4/Meu-Ritmo-1.0.4.apk",
+  "sha256": "cec797a9363eaf27c9e1e3b99bed56172659acd548f61220b4fe9c43c5c1d77e",
+  "size": 443881
 }
