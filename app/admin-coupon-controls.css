@@ -491,3 +491,21 @@ html body .mr-language-selector select:open::picker-icon,html body .dialog selec
 }
 @media(max-width:700px){html body .dialog .premiumstudio .studiointro{grid-template-columns:minmax(0,1fr) minmax(65px,28%);padding:16px;min-height:0}html body .dialog .premiumstudio .themelist{grid-template-columns:1fr}html body .dialog .premiumstudio .themelist>button{min-height:115px}html body .dialog :is(.support-center,.feedback-center) form{padding:12px}html body .dialog .alerttabs button{font-size:11px}html body .dialog .alerttabs button svg{width:15px}}
 @media(prefers-reduced-motion:reduce){html body .dialog :is(.premiumstudio,.alertcenter,.feedback-center,.support-center) *{animation:none!important;transition:none!important}}
+
+/* Keep public content within narrow viewports; crop only decorative overflow. */
+@media(max-width:760px){
+ html body .landing,html body .landing>main{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+ html body .landing .hero,html body .landing .publicsection,html body .landing .publicfooter{width:calc(100% - 36px);max-width:calc(100% - 36px);min-width:0;margin-inline:18px;box-sizing:border-box;padding-inline:0}
+ html body .landing .hero{grid-template-columns:minmax(0,1fr)!important}
+ html body .landing .herotext,html body .landing .herovisual,html body .landing .previewpaper,html body .landing .plancomparison,html body .landing .plans,html body .landing .plancard{min-width:0;max-width:100%;box-sizing:border-box}
+ html body .landing .herovisual{overflow:clip;padding-inline:0}
+ html body .landing .herovisual .previewpaper{width:min(86%,420px);min-width:0}
+ html body .landing .herovisual .floatingnote{right:0!important;max-width:38%}
+ html body .landing .herovisual>.flower{right:0!important}
+ html body .landing .featurestrip{max-width:100%;min-width:0;box-sizing:border-box;flex-wrap:wrap}
+ html body .landing .featurestrip span{white-space:normal;min-width:0;max-width:100%}
+ html body .landing .plancomparison .plans{grid-template-columns:minmax(0,1fr)}
+ html body .landing .plancomparison .plancard{max-width:100%;overflow-wrap:anywhere}
+ html body .landing .plancomparison .billingtoggle{max-width:100%;flex-wrap:wrap}
+ html body .landing .publicfooter{overflow-wrap:anywhere}
+}
