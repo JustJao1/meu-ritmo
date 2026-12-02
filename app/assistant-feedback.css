@@ -24,7 +24,7 @@
 /* Decorative category drawings remain outside reading and editing surfaces. */
 .category-illustration{display:inline-block;flex-shrink:0;vertical-align:middle;overflow:visible;pointer-events:none}
 .sidebar nav>button .category-illustration,.sideutility .category-illustration{width:24px;height:24px;min-width:24px}
-.sidebar nav>button.active .category-illustration rect{opacity:.19}
+/* Manter todos os traços dos ícones visíveis, também no item selecionado. */
 .context-illustration{display:block;flex:0 0 auto;width:108px;height:65px;pointer-events:none;user-select:none}
 .context-illustration>.quiet-illustration{width:100%;height:100%;margin:0;float:none;opacity:.8}
 .dialog>header>.context-illustration{width:78px;height:47px;margin:0 18px 0 auto;flex:0 0 78px}
@@ -137,4 +137,38 @@
   .smart-assistant .assistant-setting-details > summary,
   .smart-assistant .assistant-examples > summary,
   .smart-assistant .assistant-disclosure-chevron{transition:none}
+}
+
+
+/* Disponibilidade do assistente: campos de hora com respiro e largura real no celular. */
+.smart-assistant .assistant-setting-details > .assistant-availability{
+  column-gap:16px;
+  row-gap:15px;
+}
+.smart-assistant .assistant-setting-details > .assistant-availability > label{
+  min-width:0;
+  gap:9px;
+}
+.smart-assistant .assistant-setting-details > .assistant-availability input{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:48px;
+  box-sizing:border-box;
+  padding:12px 14px;
+  font-size:16px;
+}
+@media(max-width:520px){
+  .smart-assistant .assistant-setting-details > .assistant-availability{
+    grid-template-columns:minmax(0,1fr);
+    row-gap:17px;
+    margin:16px 16px 14px;
+  }
+  .smart-assistant .assistant-setting-details > .assistant-availability label:last-child{
+    grid-column:auto;
+  }
+  .smart-assistant .assistant-setting-details > small{
+    margin:0 16px 18px;
+  }
 }
