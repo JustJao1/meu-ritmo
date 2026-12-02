@@ -55,6 +55,23 @@ export async function POST(req:Request){
     }else{
       const customer=await env.DB!.prepare('SELECT customer_id FROM asaas_customers WHERE user_id=?').bind(order.user_id).first<any>();
       if(!customer||customer.customer_id!==payment.customer)return Response.json({error:'Vínculo do pagamento inválido.'},{status:409});
+      // A Pix-only consent must never grant a plan for a paid bank slip or
+      // credit-card transaction. Some Asaas receipts retain BOLETO even when
+      // actually settled via Pix; pixTransaction proves that settlement method.
+      const consent=await env.DB!.prepare('SELECT payment_method FROM asaas_order_consents WHERE order_id=?')
+        .bind(order.id).first<{payment_method:string}>();
+      if(consent?.payment_method==='PIX'&&paid.has(payment.status)&&paymentConfirmationEvents.has(event.event)&&
+         payment.billingType!=='PIX'&&
+         !(payment.billingType==='BOLETO'&&typeof (payment as AsaasPayment&{pixTransaction?:string}).pixTransaction==='string')){
+        // Acknowledge a real Asaas event to avoid blocking the sequential webhook
+        // queue. Flag the order for reconciliation, but NEVER grant paid access.
+        const time=Math.floor(Date.now()/1000);
+        await env.DB!.batch([
+          env.DB!.prepare("UPDATE asaas_orders SET status='review' WHERE id=? AND status!='cancelled'").bind(order.id),
+          env.DB!.prepare('INSERT INTO asaas_webhook_events(event_id,event_type,received_at) VALUES (?,?,?) ON CONFLICT(event_id) DO NOTHING').bind(event.id,event.event,time)
+        ]);
+        return Response.json({received:true,requiresReview:true});
+      }
     }
     const previous=await env.DB!.prepare('SELECT amount_cents FROM asaas_payments WHERE payment_id=?').bind(payment.id).first<{amount_cents:number}>();
     const amount=Math.round(payment.value*100),expected=previous?.amount_cents??(order.first_paid_at?order.base_price_cents:order.first_price_cents);

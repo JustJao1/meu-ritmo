@@ -55,7 +55,7 @@ test('checkout Asaas valida plano, termos e cupom no servidor antes da contrata�
   db.prepare("INSERT INTO service_settings(key,value) VALUES ('legal',?)").run(JSON.stringify({name:'Operador de teste',taxId:'529.982.247-25',address:'Rua Teste, 100, São Paulo',email:'owner@test.example'}));
   db.prepare("UPDATE discount_codes SET plan='plus' WHERE code='DESCONTO10'").run();
   const original=globalThis.fetch;
-  let subscriptionRequest,cardCheckoutRequest;
+  let subscriptionRequest;
   let customerCount=0, subscriptionCount=0;
   globalThis.fetch=async(url,init)=>{
     const path=String(url);
@@ -65,11 +65,17 @@ test('checkout Asaas valida plano, termos e cupom no servidor antes da contrata�
       subscriptionRequest=JSON.parse(init.body);
       return Response.json({id:subscriptionCount++===0?'sub_0_test':'sub_0_test_2'});
     }
-    if(path.endsWith('/checkouts')&&init?.method==='POST'){
-      cardCheckoutRequest=JSON.parse(init.body);
-      return Response.json({id:'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa'});
+    if(path.includes('/subscriptions/sub_0_test/payments')||path.includes('/subscriptions/sub_0_test_2/payments'))
+      return Response.json({data:[{id:'pay_pix_test',customer:'cus_test',subscription:'sub_0_test',
+        billingType:'BOLETO',value:17.91,dueDate:new Date().toISOString().slice(0,10),status:'PENDING'}]});
+    if(path.endsWith('/payments/pay_pix_test')&&init?.method==='PUT'){
+      const request=JSON.parse(init.body);
+      assert.equal(request.billingType,'PIX');
+      return Response.json({id:'pay_pix_test',billingType:'PIX'});
     }
-    if(path.includes('/subscriptions/sub_0_test/payments')||path.includes('/subscriptions/sub_0_test_2/payments'))return Response.json({data:[{invoiceUrl:'https://sandbox.asaas.com/i/test',status:'PENDING'}]});
+    if(path.endsWith('/payments/pay_pix_test/pixQrCode'))
+      return Response.json({payload:'000201010212BR.GOV.BCB.PIX.PAYLOAD.EXEMPLO',encodedImage:'a'.repeat(140)});
+
     throw Error('Network denied in test: '+path);
   };
   const payer={name:'Bob Teste',cpfCnpj:'52998224725'};
@@ -79,54 +85,40 @@ test('checkout Asaas valida plano, termos e cupom no servidor antes da contrata�
     assert.equal((await request('checkout',{...payer,price:'plus_month'})).status,400);
     assert.equal((await request('checkout',{...payer,cpfCnpj:'00000000000',price:'plus_month',acceptTerms:true})).status,400);
     assert.equal((await request('checkout',{...payer,price:'pro_month',acceptTerms:true,acceptRefundPolicy:true,discountCode:'DESCONTO10'})).status,400);
-    for(const paymentMethod of ['BOLETO','UNDEFINED','bolet','']) {
+    for(const paymentMethod of ['BOLETO','CREDIT_CARD','UNDEFINED','bolet','']) {
       const invalid=await request('checkout',{...payer,price:'plus_month',acceptTerms:true,acceptRefundPolicy:true,paymentMethod});
       assert.equal(invalid.status,400,'Banned checkout method '+paymentMethod);
     }
     assert.equal((await request('checkout',{...payer,price:'plus_month',acceptTerms:true,acceptRefundPolicy:true})).status,400,'Payment method must be explicitly selected');
     assert.equal((await request('checkout',{...payer,price:'plus_month',paymentMethod:'PIX',acceptTerms:true,discountCode:'DESCONTO10'})).status,400,'Refund policy must be accepted explicitly');
-    const cardWithDiscount=await request('checkout',{...payer,price:'plus_month',paymentMethod:'CREDIT_CARD',acceptTerms:true,acceptRefundPolicy:true,discountCode:'DESCONTO10'});
-    assert.equal(cardWithDiscount.status,400,'Card coupons remain blocked until Asaas recurring-value updates have been validated');
-    assert.match((await cardWithDiscount.json()).error,/Pix/);
     const response=await request('checkout',{...payer,price:'plus_month',paymentMethod:'PIX',acceptTerms:true,acceptRefundPolicy:true,discountCode:'DESCONTO10'});
     assert.equal(response.status,200);
     const body=await response.json();
-    assert.equal(body.url,'https://sandbox.asaas.com/i/test');
+    assert.equal(body.url,'/pagar?pedido='+body.orderId);
+    assert.equal(body.awaitingInvoice,false);
+    assert.equal(db.prepare("SELECT status FROM asaas_orders WHERE id=?").get(body.orderId).status,'pending');
     assert.equal(subscriptionRequest.value,17.91);
     assert.equal(subscriptionRequest.cycle,'MONTHLY');
     assert.equal(subscriptionRequest.billingType,'PIX');
     assert.equal(db.prepare('SELECT count(*) AS n FROM asaas_coupon_uses').get().n,1);
     who('alice');
-    const pendingCard=await request('checkout',{...payer,price:'pro_month',paymentMethod:'CREDIT_CARD',acceptTerms:true,acceptRefundPolicy:true});
-    assert.equal(pendingCard.status,503,'Credit card checkout is disabled until Sandbox approval');
     e.ASAAS_CARD_CHECKOUT_ENABLED='true';
-    // Use the actual permitted site origin. Production remains gated separately.
-    const card=await api.checkout.POST(new Request('https://meuritmo.net/api/billing/checkout',{
-      method:'POST',headers:{origin:'https://meuritmo.net','Content-Type':'application/json'},
-      body:JSON.stringify({...payer,price:'pro_month',paymentMethod:'CREDIT_CARD',acceptTerms:true,acceptRefundPolicy:true})
-    }));
-    assert.equal(card.status,200,'Hosted card checkout must be supported in isolated Sandbox');
-    const cardResult=await card.json();
-    assert.equal(cardResult.url,'https://asaas.com/checkoutSession/show?id=aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa');
-    assert.deepEqual(cardCheckoutRequest.billingTypes,['CREDIT_CARD']);
-    assert.deepEqual(cardCheckoutRequest.chargeTypes,['RECURRENT']);
-    assert.equal(cardCheckoutRequest.customer,undefined,'Asaas deve solicitar dados completos no Checkout');
-    assert.equal(cardCheckoutRequest.subscription.cycle,'MONTHLY');
-    assert.equal(cardCheckoutRequest.items[0].value,29.90);
-    const saved=db.prepare('SELECT * FROM asaas_card_checkouts WHERE checkout_id=?').get('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa');
-    assert(saved&&saved.order_id===cardResult.orderId);
-    const resume=await request('portal',{});
-    assert.equal(resume.status,200,'Proprietário do checkout pode retomar pagamento pendente');
-    assert.equal((await resume.json()).url,cardResult.url);
-
-    assert.equal(db.prepare('SELECT provider_subscription_id FROM asaas_orders WHERE id=?').get(cardResult.orderId).provider_subscription_id,null);
+    const blockedCard=await request('checkout',{...payer,price:'pro_month',paymentMethod:'CREDIT_CARD',acceptTerms:true,acceptRefundPolicy:true});
+    assert.equal(blockedCard.status,400,'Cartão deve ser recusado mesmo se a flag estiver ativada');
   }finally{globalThis.fetch=original;e.ASAAS_BILLING_ENABLED='false';e.ASAAS_CARD_CHECKOUT_ENABLED='false';}
 });
 test('Checkout de cartão vincula assinatura ao pedido e só libera Pro após pagamento confirmado',async()=>{
  const e=globalThis.__socialEnv,prevFetch=globalThis.fetch;
  const checkoutId='aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa';
+ // Historical card checkouts must still process refunds and late webhooks,
+ // even though new card purchases are disabled.
+ const historicalOrder='12121212-1212-4212-8212-121212121212',now=Math.floor(Date.now()/1000);
+ db.prepare("INSERT INTO asaas_orders(id,user_id,plan_code,base_price_cents,first_price_cents,status,created_at) VALUES (?,?,?,?,?,?,?)")
+  .run(historicalOrder,'alice','pro_month',2990,2990,'pending',now);
+ db.prepare("INSERT INTO asaas_card_checkouts(order_id,checkout_id,customer_id,status,created_at,updated_at) VALUES (?,?,?,?,?,?)")
+  .run(historicalOrder,checkoutId,'','ACTIVE',now,now);
  const card=db.prepare('SELECT c.order_id,c.customer_id FROM asaas_card_checkouts c WHERE c.checkout_id=?').get(checkoutId);
- assert(card&&card.customer_id==='','Checkout novo não deve cadastrar pagador antes da compra');
+ assert(card&&card.customer_id==='','Checkout histórico sem pagador permanece seguro');
  const subscription='sub_card_alice',paymentId='pay_card_alice',payerId='cus_test_2';
  let paymentStatus='PENDING';
  globalThis.fetch=async url=>{
@@ -263,6 +255,42 @@ test('checkout expirado pelo Asaas não libera plano nem aceita confirmação ta
  assert.equal(db.prepare("SELECT status FROM asaas_orders WHERE id=?").get(order).status,'cancelled');
 });
 
+test('cobrança Pix aceita somente pagamento Pix, nunca boleto pago nem cartão',async()=>{
+ const now=Math.floor(Date.now()/1000),order='45454545-4545-4454-8454-111111111111';
+ const sub='sub_pix_only_order',paymentId='pay_pix_only_order',customer='cus_pix_only_order',user='pix-only-user';
+ db.prepare('INSERT INTO asaas_customers(user_id,customer_id,created_at) VALUES (?,?,?)').run(user,customer,now);
+ db.prepare("INSERT INTO asaas_orders(id,user_id,provider_subscription_id,plan_code,base_price_cents,first_price_cents,status,created_at) VALUES (?,?,?,?,?,?,?,?)")
+   .run(order,user,sub,'plus_month',1990,1990,'pending',now);
+ db.prepare('INSERT INTO asaas_order_consents(order_id,user_id,policy_version,payment_method,first_price_cents,renewal_price_cents,accepted_at) VALUES (?,?,?,?,?,?,?)')
+   .run(order,user,'2026-11-15','PIX',1990,1990,now);
+ const old=globalThis.fetch;
+ let method='BOLETO',paymentStatus='PENDING';
+ globalThis.fetch=async url=>{
+   if(String(url).endsWith('/payments/'+paymentId))return Response.json({
+     id:paymentId,customer,subscription:sub,billingType:method,value:19.9,
+     dueDate:new Date().toISOString().slice(0,10),status:paymentStatus});
+   throw Error('Unexpected provider request '+url);
+ };
+ const send=(id,event)=>api.webhook.POST(new Request('https://test.example/api/billing/webhook/asaas',{
+   method:'POST',headers:{'asaas-access-token':'a'.repeat(48),'Content-Type':'application/json'},
+   body:JSON.stringify({id,event,payment:{id:paymentId}})
+ }));
+ try{
+   assert.equal((await send('evt_pix_boleto_created','PAYMENT_CREATED')).status,200,
+     'A criação de boleto de origem deve ser aceita sem bloquear a fila do webhook');
+   paymentStatus='RECEIVED';
+   assert.equal((await send('evt_pix_boleto_paid','PAYMENT_RECEIVED')).status,200,
+     'Webhook de boleto deve ser reconhecido sem interromper a fila sequencial');
+   assert.equal(db.prepare("SELECT status FROM asaas_orders WHERE id=?").get(order).status,'review',
+     'Boleto pago deve ser encaminhado para revisão, sem liberar o plano');
+   assert.equal(db.prepare('SELECT * FROM subscriptions WHERE user_id=?').get(user),undefined);
+   method='PIX';
+   assert.equal((await send('evt_pix_confirmed','PAYMENT_RECEIVED')).status,200);
+   const active=db.prepare('SELECT plan,status FROM subscriptions WHERE user_id=?').get(user);
+   assert.equal(active.plan,'plus');assert.equal(active.status,'active');
+ }finally{globalThis.fetch=old;}
+});
+
 test('Asaas webhook autenticado libera Plus uma vez e revoga cobrança estornada',async()=>{
   const e=globalThis.__socialEnv;
   e.ASAAS_BILLING_ENABLED='true';
@@ -270,7 +298,7 @@ test('Asaas webhook autenticado libera Plus uma vez e revoga cobrança estornada
   let status='RECEIVED',updates=0;
   globalThis.fetch=async(url,init)=>{
     const path=String(url);
-    if(path.includes('/payments/pay_0_test'))return Response.json({id:'pay_0_test',customer:'cus_test',subscription:'sub_0_test',billingType:'UNDEFINED',value:17.91,dueDate:new Date().toISOString().slice(0,10),status});
+    if(path.includes('/payments/pay_0_test'))return Response.json({id:'pay_0_test',customer:'cus_test',subscription:'sub_0_test',billingType:'PIX',value:17.91,dueDate:new Date().toISOString().slice(0,10),status});
     if(path.includes('/subscriptions/sub_0_test')&&init?.method==='PUT'){updates++;return Response.json({id:'sub_0_test'});}
     throw Error('Unexpected Asaas request '+path);
   };
