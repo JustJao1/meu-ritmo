@@ -5,7 +5,7 @@ const ui=readFileSync(new URL('../app/ritmo.tsx',import.meta.url),'utf8');
 const css=readFileSync(new URL('../app/finance-income.css',import.meta.url),'utf8');
 
 test('a tela financeira usa apenas o par de ações do filtro',()=>{
-  assert.match(ui,/area !== 'Gastos' && <button className="primary"/);
+  assert.match(ui,/area !== 'Gastos' && <button\b[^>]*className="primary mr-add-icon"[^>]*aria-label=/);
   assert.doesNotMatch(ui,/t\("Novo gasto"\)/);
   assert.equal((ui.match(/onClick=\{\(\) => open\('expense'\)\}/g)||[]).length,1);
   assert.equal((ui.match(/onClick=\{\(\) => open\('income'\)\}/g)||[]).length,1);
