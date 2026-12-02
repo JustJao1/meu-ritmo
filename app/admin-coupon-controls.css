@@ -23,3 +23,61 @@
  .adminshell .admin-coupon-actions :is(.promotoggle,.coupon-delete){flex:1 1 145px}
  .adminshell .admin-discount-pagination{justify-content:center}
 }
+
+
+/* Ritmo — editorial product direction, 2026-12. Theme colors and user typography preferences remain authoritative. */
+html body{--font-ui:"Meu Ritmo UI",system-ui,sans-serif}
+html body .landing{--ritmo-display:Georgia,"Times New Roman",serif;--ritmo-warm:#f2e9da;--ritmo-dark:#211e1a;--ritmo-bright:#e6ac87}
+html body .landing .publicnav{height:auto;min-height:92px;border-bottom:1px solid var(--line);padding:18px 0}
+html body .landing .publicnav-login,html body .landing :is(.primary,.secondary),html body .downloadpage :is(.downloadprimary,.downloadsecondary,.downloadinstall){border-radius:999px;min-height:48px;padding:12px 22px;transition:transform .28s,background .3s,color .3s}
+html body .landing .primary:hover,html body .downloadpage .downloadprimary:hover{transform:translateY(-3px)}
+html body .landing .hero{min-height:650px;gap:clamp(35px,6vw,95px);padding-block:clamp(65px,9vw,128px);padding-inline:0;align-items:center}
+html body .landing .herotext h1,html body .landing .herotext h1 em{font-family:var(--ritmo-display)!important;font-weight:400;line-height:1.02;letter-spacing:-.055em;font-size:clamp(62px,7.3vw,116px);overflow:visible;padding-bottom:.07em}
+html body .landing .herotext h1 em{font-style:italic;color:var(--accent,var(--coral))}
+html body .landing .herotext>p{font-size:clamp(16px,1.4vw,19px);line-height:1.75;max-width:39ch;color:var(--ink);opacity:.82}
+html body .landing .herovisual{min-height:450px;border-radius:48% 48% 32px 32px;background:color-mix(in srgb,var(--theme-banner,var(--paper)) 80%,var(--accent,var(--coral)) 20%);isolation:isolate;overflow:visible;padding:32px 10px;position:relative}
+html body .landing .herovisual:before{content:"";position:absolute;inset:8% 7%;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:50%;transform:rotate(-22deg);pointer-events:none;z-index:-1}
+html body .landing .herovisual:after{content:"";position:absolute;inset:12% 2%;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:50%;transform:rotate(27deg);pointer-events:none;z-index:-1}
+html body .landing .previewpaper{width:min(84%,435px);border-radius:23px;background:var(--paper);border-color:var(--line);box-shadow:0 25px 60px #0002;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+html body .landing .herovisual:hover .previewpaper{transform:rotate(0) translateY(-7px)}
+html body .landing .floatingnote{border-radius:18px;box-shadow:0 14px 40px #0002}
+html body .landing .featurestrip{padding-block:23px}
+html body .landing #como{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding-block:70px;margin-block:0}
+html body .landing #como>.eyebrow,html body .landing #como>h2,html body .landing #como .features{grid-row:auto;grid-column:1}
+html body .landing #como>h2,html body .landing #planos>h2{font:400 clamp(44px,6vw,84px)/1.04 var(--ritmo-display)!important;letter-spacing:-.048em;max-width:16ch;margin:0 0 28px;padding-bottom:.08em}
+html body .landing #como .features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:none}
+html body .landing #como .features article{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:clamp(22px,3vw,35px);border:1px solid var(--line);border-radius:32px;background:color-mix(in srgb,var(--theme-banner,var(--paper)) 35%,var(--paper));transition:transform .35s,border-color .3s}
+html body .landing #como .features article:first-child{padding:clamp(22px,3vw,35px);border:1px solid var(--line)}
+html body .landing #como .features article:hover{transform:translateY(-5px);border-color:var(--accent,var(--coral))}
+html body .landing #como .features article>.organizing-illustration{width:min(100%,240px);max-height:175px;margin:0 0 12px;align-self:center;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+html body .landing #como .features article:hover>.organizing-illustration{transform:translateY(-6px) rotate(-3deg)}
+html body .landing #como .features h3{font:400 clamp(26px,3vw,36px)/1.15 var(--ritmo-display)!important;letter-spacing:-.03em}
+html body .landing #como .features p{font-size:15px;line-height:1.65}
+html body .landing #planos .plancard{border-radius:28px;padding:34px;box-shadow:none}
+html body .landing #planos .plancard.featured{background:var(--theme-banner,var(--paper));border-radius:28px}
+html body .landing #planos .plancard>button{border-radius:99px;min-height:48px}
+html body .landing .publicfooter{padding-block:32px}
+html body .appframe .sidebar nav>button,html body .appframe .sidebar .quickadd,html body .appframe .sidebar .workspace{border-radius:18px}
+html body .appframe .pageheading h1{font-size:clamp(37px,4.6vw,63px);line-height:1.13;padding-bottom:.06em}
+html body .appframe .daybanner{border-radius:30px;padding:clamp(24px,3vw,42px);min-height:210px;overflow:hidden}
+html body .appframe .daybanner h2{font-size:clamp(28px,3.4vw,43px);line-height:1.17}
+html body .appframe :is(.notesgrid .note,.financesummary,.routinegroup,.panel,.card,.notecard,.financebox){border-radius:23px}
+html body .appframe :is(.primary,.secondary,.quickadd){border-radius:999px}
+html body .appframe .routinedays>button{border-radius:24px;min-height:64px}
+html body .appframe .taskrow{padding-block:16px}
+html body .appframe .content :is(.daybanner,.financesummary,.notesgrid .note){animation:ritmo-page .48s cubic-bezier(.2,.8,.2,1) both}
+html body .downloadpage .downloadmain{padding-block:clamp(55px,7vw,95px)}
+html body .downloadpage .downloadmain h1{font:400 clamp(52px,7vw,100px)/1.02 Georgia,serif!important;letter-spacing:-.055em;max-width:11ch;padding-bottom:.07em}
+html body .downloadpage .downloadlead{font-size:18px;max-width:46ch}
+html body .downloadpage .downloadcard{border-radius:34px;padding:clamp(25px,4vw,44px);min-height:380px;transition:transform .35s,border-color .3s}
+html body .downloadpage .downloadcard:hover{transform:translateY(-5px);border-color:var(--accent)}
+html body .downloadpage .downloadicon{width:72px;height:72px;border-radius:50%;background:var(--theme-banner,var(--paper))}
+html body .downloadpage .downloadcard h2{font:400 34px/1.12 Georgia,serif!important;letter-spacing:-.035em}
+html body .landing .herotext{animation:ritmo-page .95s cubic-bezier(.2,.8,.2,1) both}
+html body .landing .herovisual{animation:ritmo-visual 1.2s .12s cubic-bezier(.2,.8,.2,1) both}
+html body .downloadpage .downloadmain{animation:ritmo-page .75s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ritmo-page{from{opacity:.15;translate:0 26px}to{opacity:1;translate:0 0}}
+@keyframes ritmo-visual{from{opacity:.2;scale:.96;translate:0 30px}to{opacity:1;scale:1;translate:0 0}}
+@supports (animation-timeline:view()){html body .landing #como .features article,html body .landing #planos .plancard,html body .downloadpage .downloadcard{animation:ritmo-page linear both;animation-timeline:view();animation-range:entry 0% cover 26%}}
+@media(max-width:760px){html body .landing .hero{min-height:0;padding-block:40px;grid-template-columns:1fr;gap:30px}html body .landing .herotext h1,html body .landing .herotext h1 em{font-size:clamp(52px,12vw,78px)}html body .landing .herovisual{min-height:320px;border-radius:42% 42% 25px 25px;padding:20px 0}html body .landing #como{padding-block:45px}html body .landing #como .features{grid-template-columns:1fr}html body .landing #como .features article{border-radius:24px}html body .appframe .pageheading h1{font-size:37px}html body .appframe .daybanner{border-radius:24px;min-height:0}html body .downloadpage .downloadcard{min-height:0}html body .downloadpage .downloadmain h1{font-size:clamp(46px,11vw,68px)}}
+@media(prefers-reduced-motion:reduce){html body .landing *,html body .downloadpage *,html body .appframe :is(.daybanner,.financesummary,.notesgrid .note){animation:none!important;transition:none!important}}
