@@ -38,3 +38,6 @@
  .downloadcard .downloadprimary,.downloadcard .downloadsecondary{width:100%}
  .downloadcard h2{font-size:21px}
 }
+
+/* The small eyebrow needs a stronger text contrast than decorative accents. */
+html[data-theme="paper"] .downloadpage .downloadebrow{color:color-mix(in srgb,var(--accent) 50%,var(--ink));}

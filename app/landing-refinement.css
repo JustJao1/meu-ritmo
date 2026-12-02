@@ -48,3 +48,7 @@
 .landing .publicfooter{flex-wrap:wrap;gap:16px 24px}
 .landing .publicfooter a{font:inherit;color:inherit;text-decoration:none;text-underline-offset:3px}
 .landing .publicfooter a:hover,.landing .publicfooter a:focus-visible{text-decoration:underline;color:var(--ink)}
+
+/* Preserve the warm accent while making public text readable. */
+html:not([data-theme]) .landing .herotext h1 em,html[data-theme="paper"] .landing .herotext h1 em{color:color-mix(in srgb,var(--accent) 78%,var(--ink));}
+html:not([data-theme]) .landing .previewevent :is(p,span small),html[data-theme="paper"] .landing .previewevent :is(p,span small){color:color-mix(in srgb,var(--ink) 82%,var(--paper));}
