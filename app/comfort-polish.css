@@ -454,3 +454,6 @@ html body .premiumstudio .mockpaper h3.studio-custom-title span {
   font-size:14px;
  }
 }
+
+/* Quiet daily-use hierarchy, retaining each user's theme and functional states. */
+.landing .herotext h1{line-height:1.08;letter-spacing:-.045em;padding-bottom:.08em}.landing .herotext>p{max-width:48ch;line-height:1.8}.landing #como .features article{padding-block:22px}.landing .publicsection h2{line-height:1.15;padding-bottom:.08em}.appframe .pageheading h1{line-height:1.22;letter-spacing:-.035em;padding-bottom:.05em}.appframe .pageheading p{line-height:1.65}.appframe .sidebar nav>button{transition:background-color .18s,color .18s;min-height:44px}.appframe .taskrow{min-height:48px}.appframe .financesummary{font-variant-numeric:tabular-nums}.appframe .daybanner{box-shadow:none}.appframe :is(input,textarea,select):focus-visible{outline:2px solid var(--ink);outline-offset:2px}@media(prefers-reduced-motion:reduce){.landing *,.appframe *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
