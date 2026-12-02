@@ -166,3 +166,9 @@ html body .cookiebanner .cookiedetails{padding:15px 0 0;border-top:1px solid var
 @keyframes mr-cookie-arrive{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
 @media(max-width:600px){html body .cookiebanner{right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100vw - 24px)!important;max-height:calc(100dvh - 28px);padding:19px!important;border-radius:20px}html body .cookiebanner h2{font-size:22px!important}html body .cookiebanner p{font-size:14px!important}html body .cookiebanner .cookiebuttons>button{font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){html body .cookiebanner{animation:none!important}}
+
+/* Device installation hero, theme-aware and responsive. */
+html body .downloadpage .mr-download-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center;margin:0 0 42px}
+html body .downloadpage .mr-download-copy{min-width:0}html body .downloadpage .mr-download-copy h1{font-size:clamp(48px,6vw,88px);max-width:10ch;margin:18px 0 23px}html body .downloadpage .mr-download-copy .downloadlead{margin-bottom:0;max-width:42ch}html body .downloadpage .mr-device-art{width:100%;color:var(--ink);min-width:0;animation:mr-scene-art 1s .12s cubic-bezier(.2,.8,.2,1) both}html body .downloadpage .mr-device-art>svg{display:block;width:100%;height:auto;max-width:none}.mr-device-phone{animation:mr-clock-float 4s ease-in-out infinite}.mr-device-spark{animation:mr-clock-float 3s .2s ease-in-out infinite}
+@media(max-width:760px){html body .downloadpage .mr-download-hero{grid-template-columns:minmax(0,1fr);gap:20px;margin-bottom:28px}html body .downloadpage .mr-download-copy h1{font-size:clamp(44px,11vw,65px)}html body .downloadpage .mr-device-art{max-width:490px;margin:auto}}
+@media(prefers-reduced-motion:reduce){html body .downloadpage .mr-device-art,.mr-device-phone,.mr-device-spark{animation:none!important}}
