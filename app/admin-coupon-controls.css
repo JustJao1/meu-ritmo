@@ -354,3 +354,16 @@ html body .mr-scroll-arrive{animation:mr-scroll-arrive .75s cubic-bezier(.2,.8,.
 @keyframes mr-scroll-arrive{from{opacity:.28;translate:0 25px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
 @media(max-width:760px){html body .dialog{padding:19px!important;border-radius:22px!important}html body .dialog>header h2{font-size:27px!important}html body .dialog .settingsgroup{padding:13px 10px 6px}html body .dialog .listbutton{font-size:12px!important;min-height:49px;padding:11px!important}html body .adminshell .adminheading{grid-template-columns:minmax(0,1fr) 84px;padding:20px;gap:12px;border-radius:22px 22px 40px 22px}html body .adminshell .adminheading .adminidentity{grid-column:1/-1}html body .adminshell .adminheading h1{font-size:33px!important}html body .adminshell .admintabbar nav button{padding:10px 11px;font-size:12px}html body .adminshell .adminscope{padding:17px;gap:10px;flex-wrap:wrap}html body .adminshell .memberrow{padding:16px}}
 @media(prefers-reduced-motion:reduce){html body .mr-scroll-arrive,html body .dialog,html body .adminshell .adminheading .mr-quiet-object{animation:none!important}html body .dialog .listbutton,html body .appframe .sidebottom .sideutility{transition:none!important}}
+
+html body .downloadpage .downloadgrid{align-items:stretch;gap:clamp(14px,2.5vw,28px)}
+html body .downloadpage .downloadcard{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;min-height:0!important;position:relative;overflow:hidden}
+html body .downloadpage .downloadcard .downloadicon{width:48px;height:48px;position:absolute;top:27px;left:27px;z-index:2;display:grid;place-items:center;border:1px solid var(--line)}
+html body .downloadpage .mr-install-art{width:100%;min-width:0;display:grid;place-items:center;background:color-mix(in srgb,var(--paper) 76%,var(--accent) 24%);border-radius:23px 23px 46px 23px;margin-bottom:11px;padding:12px;color:var(--ink);overflow:hidden}
+html body .downloadpage .mr-install-art svg{width:100%;height:auto;max-height:210px;max-width:390px;display:block}
+html body .downloadpage .downloadcard h2{margin:0!important}
+html body .downloadpage .downloadcard>p{line-height:1.65;margin:0 0 8px}
+html body .downloadpage .downloadprimary,html body .downloadpage .downloadsecondary{margin-top:auto;min-height:48px}
+html body .downloadpage .downloadnotice{background:var(--theme-banner,var(--paper));border-radius:22px;padding:24px;border:1px solid var(--line);margin-top:25px}
+.mr-install-float{animation:mr-clock-float 4.5s ease-in-out infinite}.mr-install-transfer{animation:mr-install-dash 3s linear infinite}@keyframes mr-install-dash{to{stroke-dashoffset:-33}}
+@media(max-width:760px){html body .downloadpage .downloadcard .downloadicon{top:18px;left:18px;width:40px;height:40px}html body .downloadpage .mr-install-art{padding:9px;border-radius:20px 20px 33px 20px}}
+@media(prefers-reduced-motion:reduce){.mr-install-float,.mr-install-transfer{animation:none!important}}
