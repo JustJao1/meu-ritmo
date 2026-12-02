@@ -283,3 +283,74 @@ html body .mr-artwork-v3 .content>:is(.finance-totals,.financesummary,.monthgrid
 @supports(animation-timeline:view()){html body .landing .plancomparison .plancard,html body .landing .planprinciples{animation:mr-v3-copy linear both;animation-timeline:view();animation-range:entry 0% cover 23%}}
 @media(max-width:800px){html body .mr-auth-editorial{grid-template-columns:minmax(0,1fr);min-height:0;gap:20px;padding-bottom:35px}html body .mr-auth-editorial .mr-auth-art{min-height:0;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,38%);align-items:center;border-radius:24px 24px 44px 24px}html body .mr-auth-editorial .mr-auth-art-copy>strong{font-size:clamp(27px,6vw,42px)}html body .mr-auth-editorial .mr-auth-art>svg{max-height:150px;margin:0}html body .mr-auth-editorial .authsheet{padding:24px}html body .plancomparison .plans{grid-template-columns:1fr}html body .mr-artwork-v3 .finance-totals>div{padding:12px}html body .mr-artwork-v3 .finance-totals strong{font-size:clamp(18px,4vw,26px)}html body .mr-artwork-v3 .routinegroup{padding:17px}html body .mr-artwork-v3 .routinedays{gap:4px}html body .mr-artwork-v3 .routinedays>button{min-height:66px;border-radius:15px}html body .mr-artwork-v3 .financesummary>div{padding:16px}}
 @media(prefers-reduced-motion:reduce){.mr-plan-object,.mr-plan-orbit,.mr-auth-clock,html body .mr-auth-editorial *,html body .plancomparison *,html body .mr-artwork-v3 .content>*{animation:none!important;transition:none!important}}
+
+/* Utility navigation and account surfaces — theme-aware, same actions and permissions. */
+html body .appframe .sidebottom{display:flex;flex-direction:column;gap:5px;min-width:0}
+html body .appframe .sidebottomlabel{padding:14px 10px 5px;color:var(--ink);opacity:.72;font-size:10px;letter-spacing:.11em}
+html body .appframe .sidebottom .daily-pitch{position:relative;overflow:hidden;isolation:isolate;border-radius:20px 20px 34px 20px;padding:17px 13px;background:var(--theme-banner,var(--paper));border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+html body .appframe .sidebottom .daily-pitch:after{content:"";position:absolute;right:-25px;top:-42px;width:90px;height:90px;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:50%;box-shadow:0 0 0 10px color-mix(in srgb,var(--ink) 3%,transparent);pointer-events:none;z-index:-1}
+html body .appframe .sidebottom .sideutility{position:relative;display:flex!important;align-items:center;gap:10px;padding:9px 10px!important;min-height:49px;white-space:normal;line-height:1.35;border:1px solid transparent;border-radius:15px!important;font-size:12px;color:var(--ink)!important;transition:background .25s,border-color .25s,transform .25s cubic-bezier(.2,.8,.2,1)}
+html body .appframe .sidebottom .sideutility svg{width:20px!important;height:20px!important;flex:none;color:var(--ink)!important}
+html body .appframe .sidebottom .sideutility:hover,html body .appframe .sidebottom .sideutility:focus-visible{background:var(--theme-banner,var(--paper));border-color:color-mix(in srgb,var(--ink) 20%,transparent);transform:translateX(2px)}
+html body .appframe .sidebottom .adminshortcut{background:color-mix(in srgb,var(--paper) 90%,var(--accent) 10%);border-color:color-mix(in srgb,var(--ink) 11%,transparent)}
+html body .appframe .sidebottom .mr-language-sidebar{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;padding:11px 8px}
+html body .appframe .sidebottom .mr-language-sidebar select{width:100%;max-width:100%;min-width:0;min-height:40px;font-size:12px;border-radius:11px}
+html body .appframe .sidebottom .profile{border-radius:16px;padding:12px 8px;background:color-mix(in srgb,var(--paper) 93%,var(--ink));border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);gap:9px}
+html body .appframe .sidebottom .profile>div{min-width:0;overflow-wrap:anywhere}
+html body .appframe .sidebottom .profile .iconbtn{border-radius:50%;min-width:35px;height:35px}
+html body .dialog{--mr-panel-edge:color-mix(in srgb,var(--ink) 16%,transparent);--mr-panel-fill:color-mix(in srgb,var(--paper) 94%,var(--ink));border:1px solid var(--mr-panel-edge);border-radius:28px!important;padding:clamp(20px,3vw,34px)!important;box-shadow:0 26px 90px #0005;scrollbar-width:thin;scrollbar-color:var(--mr-panel-edge) transparent;animation:mr-dialog-open .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mr-dialog-open{from{opacity:.1;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+html body .dialog>header{display:flex;align-items:center;gap:14px;padding:0 0 19px!important;border-bottom:1px solid var(--mr-panel-edge);margin-bottom:22px}
+html body .dialog>header h2{font-size:clamp(27px,3.2vw,39px)!important;line-height:1.15!important;letter-spacing:-.045em;overflow:visible}
+html body .dialog>header>.context-illustration{width:clamp(65px,12vw,125px)!important;height:auto!important;max-width:32%;margin-left:auto;flex:0 1 auto;position:relative}
+html body .dialog>header>.context-illustration .quiet-illustration,html body .dialog>header>.context-illustration svg{display:block;width:100%!important;height:auto!important;max-height:95px!important;max-width:125px!important;opacity:1!important}
+html body .dialog>header>.iconbtn{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;padding:0!important;border-radius:50%!important;background:var(--mr-panel-fill);border:1px solid var(--mr-panel-edge);display:grid;place-items:center}
+html body .dialog>header>.iconbtn:hover{background:var(--theme-banner,var(--paper))}
+html body .dialog .settingspanel{display:flow-root;min-width:0}
+html body .dialog .settingspanel>.quiet-illustration{display:block!important;float:right!important;width:clamp(95px,30%,150px)!important;max-width:36%!important;height:auto!important;position:static!important;margin:0 0 14px 12px!important;opacity:1!important}
+html body .dialog .settingspanel>.quiet-illustration svg{width:100%!important;height:auto!important;max-height:100px!important}
+html body .dialog .settingsintro{line-height:1.65;font-size:14px;min-height:58px;margin:0 0 22px}
+html body .dialog .settingsgroup{clear:both;width:100%;padding:17px 14px 10px;border:1px solid var(--mr-panel-edge);border-radius:20px;background:var(--mr-panel-fill);margin:0 0 16px}
+html body .dialog .settingsgrouplabel{display:block;font-size:10px!important;letter-spacing:.10em;line-height:1.5;padding:0 4px 12px;margin:0}
+html body .dialog .listbutton{display:flex!important;width:100%!important;min-width:0;min-height:53px;padding:13px 14px!important;margin:0 0 8px;align-items:center;justify-content:flex-start;text-align:left;gap:11px;line-height:1.45;font-size:13px!important;font-weight:600;border-radius:14px!important;border:1px solid var(--mr-panel-edge)!important;background:var(--paper)!important;color:var(--ink)!important;transition:background .25s,transform .25s,border-color .25s}
+html body .dialog .listbutton svg{flex:none;width:18px!important;height:18px!important;margin:0!important}
+html body .dialog .listbutton svg:last-child:not(:first-child){margin-left:auto!important}
+html body .dialog .listbutton svg:last-child:first-child:has(path[d="M5 12h14"]){margin-left:auto!important}
+html body .dialog .listbutton:hover{background:var(--theme-banner,var(--mr-panel-fill))!important;border-color:color-mix(in srgb,var(--accent) 70%,var(--mr-panel-edge))!important;transform:translateX(2px)}
+html body .dialog .listbutton:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+html body .dialog .settingszone select,html body .dialog input:not([type=checkbox]):not([type=radio]),html body .dialog textarea,html body .dialog select{border-radius:13px!important;min-height:44px;min-width:0;border-color:var(--mr-panel-edge);background:var(--paper);color:var(--ink)}
+html body .dialog .settingszone{margin:4px 0 10px}
+html body .dialog .settingslogout{background:color-mix(in srgb,var(--paper) 94%,#b45a4c 6%)!important}
+html body .dialog .accountsummary{display:flex;align-items:center;gap:14px;padding:20px;margin:0 0 20px;background:var(--theme-banner,var(--mr-panel-fill));border:1px solid var(--mr-panel-edge);border-radius:22px}
+html body .dialog .accountsummary .avatar{width:56px;height:56px;flex:none}
+html body .dialog .accountsummary strong{font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+html body .dialog .accountsummary small{display:block;font-size:12px;margin-top:5px}
+html body .dialog .primary,html body .dialog .secondary{border-radius:999px;min-height:44px;transition:translate .2s}
+html body .dialog .primary:hover:not(:disabled),html body .dialog .secondary:hover:not(:disabled){translate:0 -2px}
+html body .adminshell{--mr-admin-edge:color-mix(in srgb,var(--ink) 17%,transparent);--mr-admin-fill:color-mix(in srgb,var(--paper) 94%,var(--ink))}
+html body .adminshell .adminheading{position:relative;isolation:isolate;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(120px,22%) minmax(150px,23%);gap:22px;padding:clamp(22px,4vw,42px);background:var(--theme-banner,var(--mr-admin-fill));border:1px solid var(--mr-admin-edge);border-radius:30px 30px 64px 30px;overflow:hidden;align-items:center}
+html body .adminshell .adminheading h1{font-size:clamp(35px,4.5vw,61px)!important;line-height:1.09;letter-spacing:-.05em;padding-bottom:.06em}
+html body .adminshell .adminheading>.context-illustration,html body .adminshell .adminheading>.context-illustration .quiet-illustration{width:100%!important;height:auto!important;max-width:none!important;position:static!important;display:block}
+html body .adminshell .adminheading>.context-illustration svg{width:100%!important;height:auto!important;max-height:155px!important;max-width:none!important;opacity:1!important}
+html body .adminshell .adminheading .mr-quiet-object{animation:mr-clock-float 5s ease-in-out infinite}
+html body .adminshell .adminidentity{min-width:0;padding:16px;border-radius:18px;background:var(--paper);border:1px solid var(--mr-admin-edge);overflow-wrap:anywhere}
+html body .adminshell .adminscope{margin-block:19px;padding:22px 24px;border:1px solid var(--mr-admin-edge);border-radius:22px;background:var(--mr-admin-fill);gap:20px}
+html body .adminshell .adminscope strong{font-size:clamp(30px,4vw,50px);line-height:1;letter-spacing:-.05em}
+html body .adminshell .admintabbar{padding:12px;border:1px solid var(--mr-admin-edge);border-radius:22px;background:var(--mr-admin-fill);margin:24px 0}
+html body .adminshell .admintabbar nav{display:flex;flex-wrap:wrap;gap:7px;width:100%}
+html body .adminshell .admintabbar nav button{padding:12px 15px;border-radius:14px;min-height:45px;border:1px solid transparent;color:var(--ink);transition:background .2s,border-color .2s,translate .2s}
+html body .adminshell .admintabbar nav button.active{background:var(--paper);border-color:var(--mr-admin-edge);box-shadow:0 3px 12px #0001;color:var(--ink)}
+html body .adminshell .admintabbar nav button:hover{background:var(--theme-banner,var(--paper));translate:0 -2px}
+html body .adminshell .adminsearch{max-width:none;gap:10px;flex-wrap:wrap}
+html body .adminshell .adminsearch>label{min-width:0;min-height:52px;border:1px solid var(--mr-admin-edge);border-radius:15px;background:var(--mr-admin-fill)}
+html body .adminshell .adminsearch input{width:100%;min-width:0;border-radius:11px;color:var(--ink)}
+html body .adminshell .adminsearch button{border-radius:14px;min-height:48px}
+html body .adminshell .memberlist{display:grid;gap:12px;border:0;background:none}
+html body .adminshell .memberrow{border:1px solid var(--mr-admin-edge);border-radius:21px;background:var(--mr-admin-fill);padding:20px;transition:border-color .25s,box-shadow .25s}
+html body .adminshell .memberrow:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--mr-admin-edge));box-shadow:0 7px 23px #0001}
+html body .adminshell .memberactions button{border-radius:13px}
+html body .adminshell .adminsectionintro h2{font-size:clamp(24px,3vw,34px);line-height:1.2}
+html body .mr-scroll-arrive{animation:mr-scroll-arrive .75s cubic-bezier(.2,.8,.2,1) both!important;animation-timeline:auto!important;animation-range:normal!important}
+@keyframes mr-scroll-arrive{from{opacity:.28;translate:0 25px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+@media(max-width:760px){html body .dialog{padding:19px!important;border-radius:22px!important}html body .dialog>header h2{font-size:27px!important}html body .dialog .settingsgroup{padding:13px 10px 6px}html body .dialog .listbutton{font-size:12px!important;min-height:49px;padding:11px!important}html body .adminshell .adminheading{grid-template-columns:minmax(0,1fr) 84px;padding:20px;gap:12px;border-radius:22px 22px 40px 22px}html body .adminshell .adminheading .adminidentity{grid-column:1/-1}html body .adminshell .adminheading h1{font-size:33px!important}html body .adminshell .admintabbar nav button{padding:10px 11px;font-size:12px}html body .adminshell .adminscope{padding:17px;gap:10px;flex-wrap:wrap}html body .adminshell .memberrow{padding:16px}}
+@media(prefers-reduced-motion:reduce){html body .mr-scroll-arrive,html body .dialog,html body .adminshell .adminheading .mr-quiet-object{animation:none!important}html body .dialog .listbutton,html body .appframe .sidebottom .sideutility{transition:none!important}}
