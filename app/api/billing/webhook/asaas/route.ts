@@ -1,6 +1,8 @@
 import {env} from 'cloudflare:workers';
 import {asaasConfig,asaasRequest,hasValidAsaasWebhookToken,type AsaasPayment} from '../../../../../lib/asaas';
 import {handleCardWebhook,bindCardSubscription} from '../../../../../lib/asaas-card-webhook';
+import {recordAsaasReview} from '../../../../../lib/asaas-webhook-review';
+import {hostedPixCheckoutEvent,hostedPixPaymentEvent} from '../../../../../lib/asaas-hosted-pix-settlement';
 
 const paid=new Set(['CONFIRMED','RECEIVED']);
 const declinedEvents=new Set(['PAYMENT_CREDIT_CARD_CAPTURE_REFUSED','PAYMENT_REPROVED_BY_RISK_ANALYSIS','PAYMENT_CREDIT_CARD_THREE_D_SECURE_CHALLENGE_FAILED']);
@@ -29,12 +31,19 @@ export async function POST(req:Request){
     (typeof event.payment?.id!=='string'||!/^pay_[A-Za-z0-9_-]{1,90}$/.test(event.payment.id)))
     return Response.json({error:'Pagamento inválido.'},{status:400});
   if(await env.DB!.prepare('SELECT event_id FROM asaas_webhook_events WHERE event_id=?').bind(event.id).first())return Response.json({received:true});
-  if(event.event.startsWith('CHECKOUT_')||event.event==='SUBSCRIPTION_CREATED')
-    return handleCardWebhook(event);
+  if(event.event.startsWith('CHECKOUT_')){
+    // Hosted Pix one-off sales and recurring card checkouts are independent.
+    const hosted=await env.DB!.prepare('SELECT order_id FROM asaas_hosted_pix_checkouts WHERE checkout_id=?')
+      .bind(String(event.checkout?.id||'')).first();
+    return hosted?hostedPixCheckoutEvent(event):handleCardWebhook(event);
+  }
+  if(event.event==='SUBSCRIPTION_CREATED')return handleCardWebhook(event);
   if(!event.event.startsWith('PAYMENT_'))return Response.json({received:true});
   try{
     const payment=await asaasRequest<AsaasPayment>('/payments/'+encodeURIComponent(event.payment.id));
-    if(payment.id!==event.payment.id||!payment.subscription)return Response.json({received:true});
+    if(payment.id!==event.payment.id)return Response.json({received:true});
+    if(!payment.subscription)
+      return hostedPixPaymentEvent(event,payment as AsaasPayment&{checkoutSession?:string;paymentDate?:string});
     let order=await env.DB!.prepare('SELECT * FROM asaas_orders WHERE provider_subscription_id=?').bind(payment.subscription).first<any>();
     if(!order&&payment.billingType==='CREDIT_CARD'){
       // Hosted checkouts can send payment before SUBSCRIPTION_CREATED.
@@ -43,7 +52,7 @@ export async function POST(req:Request){
       await bindCardSubscription(payment.subscription);
       order=await env.DB!.prepare('SELECT * FROM asaas_orders WHERE provider_subscription_id=?').bind(payment.subscription).first<any>();
     }
-    if(!order)return Response.json({error:'Assinatura ainda não registrada.'},{status:503});
+    if(!order)return recordAsaasReview(event,'subscription_unmatched');
     // A card Checkout creates its payer on Asaas after the hosted form is paid.
     // Never infer the payer from a previous Pix customer of the same account.
     const card=await env.DB!.prepare("SELECT customer_id,status FROM asaas_card_checkouts WHERE order_id=?")
@@ -51,10 +60,10 @@ export async function POST(req:Request){
     if(card){
       if(card.status!=='PAID'||!card.customer_id||card.customer_id!==payment.customer||
          payment.billingType!=='CREDIT_CARD')
-        return Response.json({error:'Vínculo do pagamento por cartão inválido.'},{status:409});
+        return recordAsaasReview(event,'card_checkout_mismatch',order.id);
     }else{
       const customer=await env.DB!.prepare('SELECT customer_id FROM asaas_customers WHERE user_id=?').bind(order.user_id).first<any>();
-      if(!customer||customer.customer_id!==payment.customer)return Response.json({error:'Vínculo do pagamento inválido.'},{status:409});
+      if(!customer||customer.customer_id!==payment.customer)return recordAsaasReview(event,'customer_mismatch',order.id);
       // A Pix-only consent must never grant a plan for a paid bank slip or
       // credit-card transaction. Some Asaas receipts retain BOLETO even when
       // actually settled via Pix; pixTransaction proves that settlement method.
@@ -75,7 +84,7 @@ export async function POST(req:Request){
     }
     const previous=await env.DB!.prepare('SELECT amount_cents FROM asaas_payments WHERE payment_id=?').bind(payment.id).first<{amount_cents:number}>();
     const amount=Math.round(payment.value*100),expected=previous?.amount_cents??(order.first_paid_at?order.base_price_cents:order.first_price_cents);
-    if(amount!==expected)return Response.json({error:'Valor do pagamento divergente.'},{status:409});
+    if(amount!==expected)return recordAsaasReview(event,'amount_mismatch',order.id);
     const time=Math.floor(Date.now()/1000),confirmed=paid.has(payment.status)&&paymentConfirmationEvents.has(event.event);
     const statements=[
       env.DB!.prepare('INSERT INTO asaas_payments(payment_id,order_id,status,amount_cents,paid_at,due_date,updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(payment_id) DO UPDATE SET status=excluded.status,paid_at=COALESCE(excluded.paid_at,asaas_payments.paid_at),updated_at=excluded.updated_at')
