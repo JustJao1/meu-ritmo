@@ -9,8 +9,9 @@ export async function provider(e:AuthEnv,path:string,body?:unknown,token?:string
 async function key(e:AuthEnv){const k=bytes(e.SESSION_ENCRYPTION_KEY||'');if(k.length!==32)throw Error('auth_config');return crypto.subtle.importKey('raw',k,'AES-GCM',false,['encrypt','decrypt']);}
 export async function seal(e:AuthEnv,value:unknown){const iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(e),enc.encode(JSON.stringify(value)));return b64(iv)+'.'+b64(new Uint8Array(data));}
 export async function unseal(e:AuthEnv,s:string){const [iv,data]=s.split('.');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(iv)},await key(e),bytes(data))));}
+export async function hasPendingVerification(e:AuthEnv,userId:string):Promise<boolean>{const r=await e.DB!.prepare('SELECT 1 AS pending FROM auth_pending_profiles WHERE user_id=?').bind(userId).first<{pending:number}>();return !!r;}
 export function verifiedUser(v:any):SessionUser{if(!/^[0-9a-f-]{36}$/i.test(v?.id)||!v.email||!v.email_confirmed_at||v.is_anonymous)throw Error('unverified');return {userId:v.id,email:v.email,displayName:v.email,fullName:null};}
-export async function issueSession(e:AuthEnv,v:any,purpose:'login'|'recovery'='login'){const r=await provider(e,'/user',undefined,v.access_token);if(!r.ok)throw Error('unverified');const u=verifiedUser(await r.json());if(!v.refresh_token)throw Error('tokens');const token=b64(crypto.getRandomValues(new Uint8Array(36))),now=Math.floor(Date.now()/1000),age=purpose==='recovery'?600:2592000;await e.DB!.prepare('INSERT INTO auth_sessions(id_hash,user_id,tokens,purpose,created_at,expires_at) VALUES (?,?,?,?,?,?)').bind(await hash(token),u.userId,await seal(e,{accessToken:v.access_token,refreshToken:v.refresh_token}),purpose,now,now+age).run();return `${cookieName}=${token}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;}
+export async function issueSession(e:AuthEnv,v:any,purpose:'login'|'recovery'='login'){const r=await provider(e,'/user',undefined,v.access_token);if(!r.ok)throw Error('unverified');const u=verifiedUser(await r.json());if(purpose==='login'&&await hasPendingVerification(e,u.userId))throw Error('pending_email_verification');if(!v.refresh_token)throw Error('tokens');const token=b64(crypto.getRandomValues(new Uint8Array(36))),now=Math.floor(Date.now()/1000),age=purpose==='recovery'?600:2592000;await e.DB!.prepare('INSERT INTO auth_sessions(id_hash,user_id,tokens,purpose,created_at,expires_at) VALUES (?,?,?,?,?,?)').bind(await hash(token),u.userId,await seal(e,{accessToken:v.access_token,refreshToken:v.refresh_token}),purpose,now,now+age).run();return `${cookieName}=${token}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;}
 export const clearCookie=()=>`${cookieName}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 type StoredTokens={accessToken:string;refreshToken:string};
 type StoredSession={user_id:string;tokens:string;purpose:'login'|'recovery';created_at:number;expires_at:number;refresh_lock_owner:string|null;refresh_lock_until:number};
@@ -71,7 +72,9 @@ export async function resolveSession(e:AuthEnv,req:Request):Promise<Identity|nul
  if(!tokens)return null;
  let response=await provider(e,'/user',undefined,tokens.accessToken);
  providerUnavailable(response.status);
- if(response.status===401){
+ // Supabase may reject an expired JWT with either 401 or 403.
+ // Both require a single, serialized refresh attempt before considering the session invalid.
+ if(response.status===401||response.status===403){
   tokens=await refreshSessionTokens(e,id,row.tokens);
   if(!tokens)return null;
   response=await provider(e,'/user',undefined,tokens.accessToken);
@@ -81,9 +84,17 @@ export async function resolveSession(e:AuthEnv,req:Request):Promise<Identity|nul
  try{
   const user=verifiedUser(await response.json());
   if(user.userId!==row.user_id)return null;
+  if(row.purpose==='login'&&await hasPendingVerification(e,user.userId))return null;
   return {...tokens,user,hash:id,purpose:row.purpose,createdAt:row.created_at};
  }catch{return null}
 }
 export async function revoke(e:AuthEnv,s:Identity){await e.DB!.prepare('DELETE FROM auth_sessions WHERE id_hash=?').bind(s.hash).run();await provider(e,'/logout?scope=local',{},s.accessToken).catch(()=>{});}
 export async function authRate(e:AuthEnv,req:Request,action:string,email:string,max:number){const k=await hash(action+':'+(req.headers.get('cf-connecting-ip')||'local')+':'+email),w=Math.floor(Date.now()/3600000);const r=await e.DB!.prepare('INSERT INTO auth_rates(key,window,attempts) VALUES (?,?,1) ON CONFLICT(key) DO UPDATE SET window=excluded.window,attempts=CASE WHEN auth_rates.window=excluded.window THEN auth_rates.attempts+1 ELSE 1 END RETURNING attempts').bind(k,w).first<any>();return r&&r.attempts<=max;}
-export async function finishProfile(e:AuthEnv,u:SessionUser){const p=await e.DB!.prepare('SELECT * FROM auth_pending_profiles WHERE user_id=?').bind(u.userId).first<any>();if(!p)return;const now=Math.floor(Date.now()/1000);await e.DB!.prepare('INSERT INTO profiles(user_id,id,username,name,bio,username_changed_at,name_changed_at,accepted_at,version,created_at) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO NOTHING').bind(u.userId,crypto.randomUUID(),p.username,p.name,'',now,now,p.accepted_at,'2026-11-12',now).run();await e.DB!.prepare('DELETE FROM auth_pending_profiles WHERE user_id=?').bind(u.userId).run();}
+export async function finishProfile(e:AuthEnv,u:SessionUser){const p=await e.DB!.prepare('SELECT * FROM auth_pending_profiles WHERE user_id=?').bind(u.userId).first<any>();if(!p)return;if(p.username==='pending_'+u.userId.replaceAll('-','').slice(0,16)){await e.DB!.prepare('DELETE FROM auth_pending_profiles WHERE user_id=?').bind(u.userId).run();return;}const now=Math.floor(Date.now()/1000);try{
+  await e.DB!.prepare('INSERT INTO profiles(user_id,id,username,name,bio,username_changed_at,name_changed_at,accepted_at,version,created_at) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO NOTHING').bind(u.userId,crypto.randomUUID(),p.username,p.name,'',now,now,p.accepted_at,'2026-11-12',now).run();
+}catch(error){
+  if(!/unique constraint/i.test(String(error)))throw error;
+  // The username was taken while the email was being confirmed. The person
+  // can still complete onboarding and choose an available username manually.
+}
+await e.DB!.prepare('DELETE FROM auth_pending_profiles WHERE user_id=?').bind(u.userId).run();}

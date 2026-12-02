@@ -6,6 +6,8 @@
 import {env} from 'cloudflare:workers';
 
 export type AsaasBillingType = 'UNDEFINED' | 'PIX' | 'BOLETO' | 'CREDIT_CARD';
+// Only these methods may be used when creating a Meu Ritmo charge or subscription.
+export type AsaasCheckoutMethod = 'PIX' | 'CREDIT_CARD';
 export type AsaasCycle = 'MONTHLY' | 'YEARLY';
 export type AsaasPlanCode = 'plus_month' | 'plus_year' | 'pro_month' | 'pro_year';
 
@@ -38,10 +40,18 @@ export function asaasConfig() {
   const e = environment();
   const mode = e.ASAAS_MODE === 'production' ? 'production' : 'sandbox';
   const baseUrl = mode === 'production' ? 'https://api.asaas.com/v3' : 'https://api-sandbox.asaas.com/v3';
-  // Explicit opt-in to avoid charging customers before the webhook and reconciliation are tested.
-  const enabled = e.ASAAS_BILLING_ENABLED === 'true' && !!e.ASAAS_API_KEY &&
-    !!e.ASAAS_WEBHOOK_TOKEN && e.ASAAS_WEBHOOK_READY === 'true';
-  return {mode,baseUrl,enabled,key:e.ASAAS_API_KEY,webhookToken:e.ASAAS_WEBHOOK_TOKEN};
+  const key=e.ASAAS_API_KEY?.trim();
+  // New Asaas keys identify their environment. Older, unprefixed keys remain valid.
+  // Never send an obviously production key to Sandbox or a Sandbox key to production.
+  const keyMatchesMode=!!key && (mode==='production'
+    ?!key.startsWith('$aact_hmlg_'):!key.startsWith('$aact_prod_'));
+  const apiReady=!!key && keyMatchesMode;
+  const token=e.ASAAS_WEBHOOK_TOKEN;
+  const tokenReady=!!token && token.length>=32 && token.length<=255 && !/\s/.test(token);
+  const webhookReady=apiReady&&tokenReady&&e.ASAAS_WEBHOOK_READY==='true';
+  // Closing new sales must never stop processing existing payments or refunds.
+  const enabled=webhookReady&&e.ASAAS_BILLING_ENABLED==='true';
+  return {mode,baseUrl,enabled,apiReady,webhookReady,keyMatchesMode,key,webhookToken:token};
 }
 
 function endpoint(path:string) {
@@ -52,7 +62,7 @@ function endpoint(path:string) {
 }
 export async function asaasRequest<T>(path:string,options:{method?:'GET'|'POST'|'PUT'|'DELETE';body?:unknown}={}):Promise<T> {
   const c=asaasConfig();
-  if (!c.enabled) throw new Error('Pagamentos Asaas indisponíveis até a configuração segura ser concluída.');
+  if (!c.apiReady) throw new Error('Credenciais Asaas indisponíveis ou incompatíveis com o ambiente.');
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),12000);
   try {
@@ -78,23 +88,23 @@ export function createAsaasCustomer(body:{name:string;cpfCnpj:string;email:strin
   return asaasRequest<AsaasCustomer>('/customers',{method:'POST',body});
 }
 export function createAsaasPayment(body:{
-  customer:string;billingType:AsaasBillingType;value:number;dueDate:string;
+  customer:string;billingType:AsaasCheckoutMethod;value:number;dueDate:string;
   externalReference:string;description:string;
 }) {
   return asaasRequest<AsaasPayment>('/payments',{method:'POST',body});
 }
 export function getAsaasPayment(id:string) {
-  if(!/^pay_[A-Za-z0-9]+$/.test(id)) throw new Error('Identificador de cobrança inválido.');
+  if(!/^pay_[A-Za-z0-9_-]{1,90}$/.test(id)) throw new Error('Identificador de cobrança inválido.');
   return asaasRequest<AsaasPayment>('/payments/'+id);
 }
 export function createAsaasSubscription(body:{
-  customer:string;billingType:AsaasBillingType;value:number;
+  customer:string;billingType:AsaasCheckoutMethod;value:number;
   nextDueDate:string;cycle:AsaasCycle;externalReference:string;description:string;
 }) {
   return asaasRequest<AsaasSubscription>('/subscriptions',{method:'POST',body});
 }
 export function cancelAsaasSubscription(id:string) {
-  if(!/^sub_[A-Za-z0-9]+$/.test(id)) throw new Error('Identificador de assinatura inválido.');
+  if(!/^sub_[A-Za-z0-9_-]{1,90}$/.test(id)) throw new Error('Identificador de assinatura inválido.');
   return asaasRequest<unknown>('/subscriptions/'+id,{method:'DELETE'});
 }
 export function hasValidAsaasWebhookToken(supplied:string|null) {
