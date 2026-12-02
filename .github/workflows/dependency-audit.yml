@@ -26,7 +26,20 @@ jobs:
       - name: Audit production dependency graph
         run: |
           mkdir -p quality-results
-          npm audit --omit=dev --audit-level=high --json > quality-results/npm-audit-production.json
+          status=0
+          npm audit --omit=dev --audit-level=high --json > quality-results/npm-audit-production.json || status=$?
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync('quality-results/npm-audit-production.json','utf8'));
+          if (report.error) { console.log('Audit service reported an error:', report.error.code || 'unknown'); process.exitCode=1; }
+          else {
+            console.log('Severity counts:', JSON.stringify(report.metadata?.vulnerabilities || {}));
+            for (const [name,v] of Object.entries(report.vulnerabilities || {})) {
+              console.log(JSON.stringify({package:name,severity:v.severity,direct:v.isDirect,range:v.range,fixAvailable:v.fixAvailable}));
+            }
+          }
+          NODE
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
