@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+concurrency:
+  group: meu-ritmo-production-worker
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -48,3 +51,4 @@ jobs:
           ASAAS_WEBHOOK_READY: ${{ vars.ASAAS_WEBHOOK_READY || 'false' }}
           ASAAS_BILLING_ENABLED: ${{ vars.ASAAS_BILLING_ENABLED || 'false' }}
           ASAAS_CARD_CHECKOUT_ENABLED: ${{ vars.ASAAS_CARD_CHECKOUT_ENABLED || 'false' }}
+          ASAAS_PRODUCTION_CARD_APPROVED: ${{ vars.ASAAS_PRODUCTION_CARD_APPROVED || 'false' }}

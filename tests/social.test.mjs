@@ -163,6 +163,8 @@ test('Checkout de cartão vincula assinatura ao pedido e só libera Pro após pa
   paymentStatus='RECEIVED';
   assert.equal((await notify('evt_card_declined','PAYMENT_CREDIT_CARD_CAPTURE_REFUSED',{payment:{id:paymentId}})).status,200);
   assert.equal(db.prepare("SELECT * FROM subscriptions WHERE user_id='alice'").get(),undefined,'A refusal event must not grant Pro, even if provider reports a stale confirmed status');
+  assert.equal((await notify('evt_card_risk_refused','PAYMENT_REPROVED_BY_RISK_ANALYSIS',{payment:{id:paymentId}})).status,200);
+  assert.equal(db.prepare("SELECT * FROM subscriptions WHERE user_id='alice'").get(),undefined,'Risk refusal must not grant Pro, even if provider reports a stale confirmed status');
   assert.equal((await notify('evt_card_paid','PAYMENT_RECEIVED',{payment:{id:paymentId}})).status,200);
   assert.equal((await notify('evt_card_paid','PAYMENT_RECEIVED',{payment:{id:paymentId}})).status,200,'Repeat event is idempotent');
   const active=db.prepare("SELECT plan,status,valid_until FROM subscriptions WHERE user_id='alice'").get();
@@ -172,7 +174,7 @@ test('Checkout de cartão vincula assinatura ao pedido e só libera Pro após pa
   assert.equal(db.prepare("SELECT status FROM subscriptions WHERE user_id='alice'").get().status,'canceled');
  }finally{globalThis.fetch=prevFetch;e.ASAAS_BILLING_ENABLED='false';}
 });
-test('Cartão com eventos fora de ordem só ativa assinatura após checkout pago e pagamento confirmado',async()=>{
+test('Cartão com eventos fora de ordem e entrega 4 dias atrasada só ativa após cobrança confirmada',async()=>{
  const now=Math.floor(Date.now()/1000);
  const order='77777777-7777-4777-8777-777777777777';
  const checkoutId='88888888-8888-4888-8888-888888888888';
@@ -181,7 +183,7 @@ test('Cartão com eventos fora de ordem só ativa assinatura após checkout pago
  db.prepare("INSERT INTO asaas_orders(id,user_id,plan_code,base_price_cents,first_price_cents,status,created_at) VALUES (?,?,?,?,?,?,?)")
   .run(order,'recurring-user','plus_year',19990,19990,'pending',now);
  db.prepare("INSERT INTO asaas_card_checkouts(order_id,checkout_id,customer_id,status,created_at,updated_at) VALUES (?,?,?,?,?,?)")
-  .run(order,checkoutId,'','ACTIVE',now,now);
+  .run(order,checkoutId,'','ACTIVE',now-4*86400,now-4*86400);
  let current='PENDING';
  const original=globalThis.fetch;
  globalThis.fetch=async url=>{
@@ -241,6 +243,26 @@ test('cancelar checkout hospedado pendente não gera cobrança nem libera acesso
   assert.equal(db.prepare("SELECT * FROM subscriptions WHERE user_id='no-charge'").get(),undefined);
  }finally{globalThis.fetch=original;}
 });
+test('checkout expirado pelo Asaas não libera plano nem aceita confirmação tardia de criação',async()=>{
+ const now=Math.floor(Date.now()/1000),order='45454545-4545-4454-8454-454545454545';
+ const checkoutId='67676767-6767-4676-8676-676767676767';
+ db.prepare("INSERT INTO asaas_orders(id,user_id,plan_code,base_price_cents,first_price_cents,status,created_at) VALUES (?,?,?,?,?,?,?)")
+  .run(order,'expired-card-user','pro_month',2990,2990,'pending',now);
+ db.prepare("INSERT INTO asaas_card_checkouts(order_id,checkout_id,customer_id,status,created_at,updated_at) VALUES (?,?,?,?,?,?)")
+  .run(order,checkoutId,'','ACTIVE',now,now);
+ const event=(id,type,status)=>api.webhook.POST(new Request('https://test.example/api/billing/webhook/asaas',{
+  method:'POST',headers:{'asaas-access-token':'a'.repeat(48),'Content-Type':'application/json'},
+  body:JSON.stringify({id,event:type,checkout:{id:checkoutId,status,customer:null,
+   billingTypes:['CREDIT_CARD'],chargeTypes:['RECURRENT']}})
+ }));
+ assert.equal((await event('evt_card_expired_1','CHECKOUT_EXPIRED','EXPIRED')).status,200);
+ assert.equal(db.prepare("SELECT status FROM asaas_card_checkouts WHERE order_id=?").get(order).status,'EXPIRED');
+ assert.equal(db.prepare("SELECT status FROM asaas_orders WHERE id=?").get(order).status,'cancelled');
+ assert.equal((await event('evt_card_expired_2','CHECKOUT_CREATED','ACTIVE')).status,200);
+ assert.equal(db.prepare("SELECT * FROM subscriptions WHERE user_id='expired-card-user'").get(),undefined);
+ assert.equal(db.prepare("SELECT status FROM asaas_orders WHERE id=?").get(order).status,'cancelled');
+});
+
 test('Asaas webhook autenticado libera Plus uma vez e revoga cobrança estornada',async()=>{
   const e=globalThis.__socialEnv;
   e.ASAAS_BILLING_ENABLED='true';
