@@ -19,7 +19,7 @@ jobs:
           node-version: '24'
       - name: Prepare compatible lockfile changes without lifecycle scripts
         run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact next@16.4.6
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact next@16.4.6 zod@4.6.7
           npm audit fix --package-lock-only --ignore-scripts --no-fund || true
           git diff --stat -- package.json package-lock.json
       - name: Commit only manifests to isolated branch
