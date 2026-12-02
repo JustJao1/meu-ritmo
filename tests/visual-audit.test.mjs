@@ -76,3 +76,67 @@ test('forms, confirmation windows, mobile layouts and reduced-motion styles have
   assert.match(pages, /prefers-reduced-motion:reduce/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test('theme contrast also reaches style dialog and today cards',()=>{
+ const css=file('app/theme-contrast-audit.css');
+ const app=file('app/ritmo.tsx');
+ assert.match(app,/\{panel && <div className="overlay"/);
+ assert.match(css,/:is\(\.appframe,\.overlay\) \.premiumstudio \.studiointro p/);
+ assert.match(css,/\.overlay \.premiumstudio \.studiopreview > :is\(p,\.eyebrow\)/);
+ for(const selector of [
+  '.appframe .todayright .financebox > .eyebrow',
+  '.appframe .todayright .financebox .budgetbalance',
+  '.appframe .todayright .blanknote'
+ ])assert.ok(css.includes(selector),'Missing contrast correction for '+selector);
+ assert.match(css,/color:var\(--theme-foreground-muted\)/);
+});
+
+test('contrast in profile notes routine cards and theme preview stays theme-aware',()=>{
+  const css=file('app/theme-contrast-audit.css');
+  const component=file('components/premium-studio.tsx');
+  for(const selector of [
+    '.overlay .premiumstudio .benefitnote p',
+    '.overlay .premiumstudio .pinallowance > p',
+    '.overlay .premiumstudio .templatelibrary article > p',
+    '.overlay .premiumstudio .templatedays legend',
+    '.overlay .premiumstudio .themegroup .themelist small',
+    '.overlay .premiumstudio .themegroup .themelist strong',
+    '.overlay .premiumstudio .mockpaper :is(h3,strong,small)',
+    '.overlay .premiumstudio .mocknote :is(h4,p,span,svg)'
+  ])assert.ok(css.includes(selector),'Missing specific contrast correction for '+selector);
+  for(const hook of ['benefitnote','pinallowance','templatelibrary','templatedays','themelist','mockpaper','mocknote'])
+    assert.ok(component.includes(hook),'Missing UI hook '+hook);
+  assert.match(css,/\.overlay \.premiumstudio \.mocknote,[\s\S]*?color:#5d522c;/);
+});
+
+test('available balance label is readable in both Today and Expenses',()=>{
+ const css=file('app/theme-contrast-audit.css');
+ const page=file('app/ritmo.tsx');
+ assert.match(page,/className="budgetbalance"/);
+ assert.match(page,/className="financesummary"/);
+ assert.match(page,/className=\{'financebox status-'/);
+ assert.ok(css.includes('.appframe .financecontent .budgetbalance > span'),'Balance label must not depend on the Today-only .todayright selector');
+ assert.ok(css.includes('.appframe .financecontent.budget-within .budgetbalance > strong'),'Available amount must follow the theme');
+});
+
+test('Create choices retain contrast on hover and keyboard focus',()=>{
+ const styles=file('app/theme-contrast-audit.css');
+ const app=file('app/ritmo.tsx');
+ assert.ok(app.includes('className="createchoices"'),'Create modal choices must remain available');
+ assert.ok(styles.includes('.overlay .dialog .createchoices button:is(:hover,:focus-visible)'),'Hover and keyboard focus must use a theme-safe background');
+ assert.match(styles,/background:var\(--theme-raised,var\(--paper\)\)/);
+ assert.ok(styles.includes(' .createchoicetext strong'),'Card titles must remain legible');
+ assert.ok(styles.includes(' .createchoicetext :is(small,span)'),'Card supporting text must remain legible');
+});
+
+test('modal type selection and advanced options use theme contrast',()=>{
+ const css=file('app/theme-contrast-audit.css');
+ const app=file('app/ritmo.tsx');
+ assert.ok(app.includes('className="typepicker"'));
+ assert.ok(app.includes('<summary>{t("Mais opções")}</summary>'));
+ assert.ok(css.includes('.overlay .dialog .typepicker > button.active'));
+ assert.ok(css.includes('color:var(--paper);'),'Selected category must contrast with var(--ink) background');
+ assert.ok(css.includes('.overlay .dialog form details > summary{color:var(--theme-foreground-muted)}'));
+ assert.ok(css.includes('.overlay .dialog form details > summary:is(:hover,:focus-visible){color:var(--ink)}'));
+});

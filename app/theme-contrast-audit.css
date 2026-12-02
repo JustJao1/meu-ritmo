@@ -36,3 +36,139 @@
 :root :is(.authpage,.landing) a:hover{color:var(--theme-accent-readable)}
 :root :is(.authpage,.landing) :is(button,a,input,select,textarea):focus-visible{outline-color:var(--ink)}
 @media(prefers-contrast:more){.appframe :is(.sidebar,.topbar,.dialog,.settingspanel .listbutton,.communityintro){border-color:var(--ink)}}
+
+/* Relatórios: respeita as cores do tema ativo, inclusive no modo escuro. */
+:is(.appframe,.overlay) .premiumstudio .studiointro .eyebrow,
+:is(.appframe,.overlay) .premiumstudio .studiointro p,
+:is(.appframe,.overlay) .premiumstudio .reportcover p,
+:is(.appframe,.overlay) .premiumstudio .reportdisclosure,
+:is(.appframe,.overlay) .premiumstudio .reportchart span,
+:is(.appframe,.overlay) .premiumstudio .studiotabs > button:not(.active){
+  color:var(--theme-foreground-muted,var(--ink));
+}
+:is(.appframe,.overlay) .premiumstudio .reportcover{
+  background:var(--theme-raised,var(--paper));
+  color:var(--ink);
+  border:1px solid var(--theme-divider,var(--line));
+}
+:is(.appframe,.overlay) .premiumstudio .reportcover > svg{color:var(--ink)}
+:is(.appframe,.overlay) .premiumstudio .reportcover :is(h4,p){color:var(--ink)}
+:is(.appframe,.overlay) .premiumstudio .reportchart > div > div{background:var(--theme-raised,var(--paper))}
+:is(.appframe,.overlay) .premiumstudio .reportchart i{background:var(--theme-accent-readable,var(--accent))}
+
+/* A seleção de datas deve usar a paleta real, inclusive em temas escuros.
+   Regras antigas em globals.css forçavam texto #20262a no calendário. */
+.appframe .calendarcolumns header.istoday,
+.appframe .calendarcolumns .istoday header,
+.appframe .monthgrid > button.istoday {
+  background:var(--theme-raised,var(--paper))!important;
+  color:var(--ink)!important;
+  border-color:var(--theme-accent-readable,var(--accent))!important;
+}
+.appframe .calendarcolumns header.istoday :is(span,strong),
+.appframe .calendarcolumns .istoday header :is(span,strong),
+.appframe .monthgrid > button.istoday > span,
+.appframe .calendarcolumns header.istoday .calendaradd {
+  color:var(--ink)!important;
+}
+.appframe .calendarcolumns header.istoday:hover,
+.appframe .monthgrid > button.istoday:hover {
+  background:var(--theme-raised,var(--paper))!important;
+  color:var(--ink)!important;
+}
+.appframe .calendarcolumns header.istoday:hover :is(span,strong),
+.appframe .monthgrid > button.istoday:hover > span {
+  color:var(--ink)!important;
+}
+
+/* Navegação e indicadores antigos utilizam a cor de destaque escolhida, sem alterar a paleta. */
+.appframe{--coral:var(--accent);--blue:var(--theme-accent-readable)}
+
+/* Meu estilo e aberto numa janela .overlay, irma da .appframe.
+   Os textos precisam seguir o tema mesmo fora da arvore do aplicativo. */
+.overlay .premiumstudio .studiointro :is(.eyebrow,p),
+.overlay .premiumstudio .studiotabs > button:not(.active),
+.overlay .premiumstudio .studiotabs > button:not(.active) svg{
+ color:var(--theme-foreground-muted);
+}
+.overlay .premiumstudio .studiotabs > button.active{color:var(--ink)}
+.overlay .premiumstudio .studiotabs > button.active svg{color:inherit}
+.overlay .premiumstudio .studiointro h3{color:var(--ink)}
+/* A previa pode mostrar outra paleta: herda sua propria cor de texto inline. */
+.overlay .premiumstudio .studiopreview > :is(p,.eyebrow){
+ color:inherit;
+ opacity:.82;
+}
+
+/* Cartoes da pagina Hoje: nao usar verdes fixos sobre fundos escuros. */
+.appframe .todayright .financebox > .eyebrow,
+.appframe .todayright .financebox .sectionheading > svg,
+.appframe .todayright .financebox .budgetbalance,
+.appframe .todayright .blanknote,
+.appframe .todayright .blanknote :is(svg,span){
+ color:var(--theme-foreground-muted);
+}
+.appframe .todayright .financebox .budgetbalance strong{color:var(--ink)}
+.appframe .todayright .blanknote{border-color:var(--theme-divider)}
+
+/* Contraste do Meu estilo: cards informativos, rotinas e prévia de temas. */
+/* Esta interface está dentro de .overlay, fora de .appframe. */
+.overlay .premiumstudio .benefitnote p,
+.overlay .premiumstudio .pinallowance > p,
+.overlay .premiumstudio .templatelibrary article > p,
+.overlay .premiumstudio .templatedays legend,
+.overlay .premiumstudio .themegroup .themelist small {
+  color:var(--theme-foreground-muted);
+}
+.overlay .premiumstudio .templatelibrary article > svg {
+  color:var(--theme-foreground-muted);
+}
+.overlay .premiumstudio .themegroup .themelist > button,
+.overlay .premiumstudio .themegroup .themelist strong {
+  color:var(--ink);
+}
+/* A prévia pode exibir uma paleta diferente daquela aplicada na conta. */
+.overlay .premiumstudio .mockpaper :is(h3,strong,small),
+.overlay .premiumstudio .mockbanner :is(strong,p,svg),
+.overlay .premiumstudio .mocktask {
+  color:inherit;
+}
+/* O bilhete amarelo possui uma cor de texto própria, inclusive nos títulos. */
+.overlay .premiumstudio .mocknote,
+.overlay .premiumstudio .mocknote :is(h4,p,span,svg) {
+  color:#5d522c;
+}
+
+/* O mesmo saldo aparece em Hoje e Gastos: a regra nao pode depender de .todayright. */
+.appframe .financecontent .budgetbalance,
+.appframe .financecontent .budgetbalance > span{
+ color:var(--theme-foreground-muted);
+}
+.appframe .financecontent.budget-within .budgetbalance > strong{
+ color:var(--ink);
+}
+
+/* Criar: evita cartao branco com texto claro ao passar o mouse nos temas escuros.
+   A janela .overlay fica fora da arvore .appframe. */
+.overlay .dialog .createchoices button:is(:hover,:focus-visible){
+ background:var(--theme-raised,var(--paper));
+ color:var(--ink);
+ border-color:var(--accent);
+}
+.overlay .dialog .createchoices button:is(:hover,:focus-visible) .createchoicetext strong{
+ color:var(--ink);
+}
+.overlay .dialog .createchoices button:is(:hover,:focus-visible) .createchoicetext :is(small,span){
+ color:var(--theme-foreground-muted);
+}
+
+/* Formularios: opcao ativa e detalhes legiveis em todas as paletas. */
+.overlay .dialog .typepicker > button.active,
+.overlay .dialog .typepicker > button.active:hover,
+.overlay .dialog .typepicker > button.active:focus-visible{
+ background:var(--ink);
+ border-color:var(--ink);
+ color:var(--paper);
+}
+.overlay .dialog form details > summary{color:var(--theme-foreground-muted)}
+.overlay .dialog form details > summary:is(:hover,:focus-visible){color:var(--ink)}
