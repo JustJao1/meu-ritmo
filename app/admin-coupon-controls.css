@@ -81,3 +81,76 @@ html body .downloadpage .downloadmain{animation:ritmo-page .75s cubic-bezier(.2,
 @supports (animation-timeline:view()){html body .landing #como .features article,html body .landing #planos .plancard,html body .downloadpage .downloadcard{animation:ritmo-page linear both;animation-timeline:view();animation-range:entry 0% cover 26%}}
 @media(max-width:760px){html body .landing .hero{min-height:0;padding-block:40px;grid-template-columns:1fr;gap:30px}html body .landing .herotext h1,html body .landing .herotext h1 em{font-size:clamp(52px,12vw,78px)}html body .landing .herovisual{min-height:320px;border-radius:42% 42% 25px 25px;padding:20px 0}html body .landing #como{padding-block:45px}html body .landing #como .features{grid-template-columns:1fr}html body .landing #como .features article{border-radius:24px}html body .appframe .pageheading h1{font-size:37px}html body .appframe .daybanner{border-radius:24px;min-height:0}html body .downloadpage .downloadcard{min-height:0}html body .downloadpage .downloadmain h1{font-size:clamp(46px,11vw,68px)}}
 @media(prefers-reduced-motion:reduce){html body .landing *,html body .downloadpage *,html body .appframe :is(.daybanner,.financesummary,.notesgrid .note){animation:none!important;transition:none!important}}
+
+
+/* MEU RITMO / living journal. Purpose-built authenticated scenes. */
+html body .mr-workspace-editorial{--mr-edge:color-mix(in srgb,var(--ink) 15%,transparent);--mr-layer:color-mix(in srgb,var(--paper) 94%,var(--ink));--mr-highlight:color-mix(in srgb,var(--paper) 72%,var(--accent) 28%);--mr-motion:cubic-bezier(.2,.8,.2,1)}
+html body .mr-workspace-editorial .sidebar{background:var(--theme-side,var(--mr-layer));border-color:var(--mr-edge);padding-top:24px}
+html body .mr-workspace-editorial .sidebar .brand{margin-bottom:27px}
+html body .mr-workspace-editorial .sidebar nav{gap:5px}
+html body .mr-workspace-editorial .sidebar nav>button{min-height:45px;border-radius:14px;font-size:14px;transition:background .25s,translate .25s}
+html body .mr-workspace-editorial .sidebar nav>button:hover{translate:3px 0}
+html body .mr-workspace-editorial .sidebar nav>button.active{background:var(--theme-banner,var(--mr-highlight))!important;border:1px solid var(--mr-edge);color:var(--ink)!important}
+html body .mr-workspace-editorial .sidebar .quickadd{border-radius:999px}
+html body .mr-workspace-editorial .content{max-width:1500px;padding:clamp(26px,4vw,58px) clamp(24px,4vw,58px) 90px}
+html body .mr-workspace-editorial .topbar{background:var(--paper);border-color:var(--mr-edge)}
+html body .mr-workspace-editorial .mr-page-scene{min-height:245px;padding:clamp(24px,3.6vw,48px)!important;border:1px solid var(--mr-edge);border-radius:36px 36px 72px 36px;background:var(--theme-banner,var(--mr-highlight));display:grid!important;grid-template-columns:minmax(0,1fr) minmax(140px,31%);grid-template-rows:auto auto;align-items:center;position:relative;gap:16px 24px;overflow:hidden;margin:0 0 28px;isolation:isolate;animation:mr-scene-in .65s var(--mr-motion) both}
+html body .mr-workspace-editorial .mr-page-scene:before{content:"";position:absolute;width:340px;height:340px;right:-115px;top:-185px;border:1px solid var(--mr-edge);border-radius:50%;box-shadow:0 0 0 28px color-mix(in srgb,var(--ink) 3%,transparent),0 0 0 56px color-mix(in srgb,var(--ink) 2%,transparent);z-index:-1;pointer-events:none}
+html body .mr-workspace-editorial .mr-scene-copy{grid-column:1;grid-row:1;min-width:0;align-self:end}
+html body .mr-workspace-editorial .mr-page-scene h1{font-size:clamp(36px,4.5vw,65px);line-height:1.1;letter-spacing:-.05em;overflow:visible;padding-bottom:.06em;color:var(--ink)}
+html body .mr-workspace-editorial .mr-page-scene p{font-size:15px;max-width:48ch;color:var(--ink);opacity:.82}
+html body .mr-workspace-editorial .mr-page-scene>.primary{grid-column:1;grid-row:2;justify-self:start;align-self:start;width:auto;max-width:100%;border-radius:999px;margin:0}
+html body .mr-workspace-editorial .mr-scene-art{grid-column:2;grid-row:1/3;align-self:center;display:grid;place-items:center;min-width:0;color:var(--ink);width:100%;position:relative}
+html body .mr-workspace-editorial .mr-scene-art>svg{width:100%!important;height:auto!important;max-height:230px!important;max-width:330px!important;overflow:visible;opacity:1!important;animation:mr-scene-art .9s .12s var(--mr-motion) both}
+html body .mr-workspace-editorial .mr-scene-art .quiet-illustration{width:100%!important;height:auto!important;max-height:230px!important;max-width:330px!important;position:static!important}
+.mr-scene-clock{animation:mr-clock-float 4s ease-in-out infinite}
+@keyframes mr-clock-float{50%{translate:0 -5px}}
+@keyframes mr-scene-in{from{opacity:.3;translate:0 18px}to{opacity:1;translate:0 0}}
+@keyframes mr-scene-art{from{opacity:.15;translate:10px 15px;scale:.94}to{opacity:1;translate:0 0;scale:1}}
+html body .mr-workspace-editorial .mr-today-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 27px}
+html body .mr-workspace-editorial .mr-today-summary>div{min-width:0;position:relative;overflow:hidden;background:var(--mr-layer);border:1px solid var(--mr-edge);border-radius:23px;padding:clamp(15px,2.2vw,26px);display:flex;flex-direction:column;align-items:flex-start;gap:7px;animation:mr-scene-in .65s var(--mr-motion) both}
+html body .mr-workspace-editorial .mr-today-summary>div:first-child{background:var(--theme-banner,var(--mr-highlight))}
+html body .mr-workspace-editorial .mr-today-summary>div:nth-child(2){animation-delay:80ms}html body .mr-workspace-editorial .mr-today-summary>div:nth-child(3){animation-delay:160ms}
+html body .mr-workspace-editorial .mr-today-summary>div:after{content:"";width:100px;height:100px;position:absolute;right:-35px;bottom:-45px;border:1px solid var(--mr-edge);border-radius:50%;box-shadow:0 0 0 15px color-mix(in srgb,var(--ink) 3%,transparent);pointer-events:none}
+html body .mr-workspace-editorial .mr-today-summary>div>span{font-size:13px;font-weight:600;line-height:1.3;color:var(--ink)}
+html body .mr-workspace-editorial .mr-today-summary strong{font-size:clamp(33px,4.1vw,54px);line-height:1.1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--ink)}
+html body .mr-workspace-editorial .mr-today-summary button{display:flex;align-items:center;gap:6px;font-size:12px;padding:7px 0;text-align:left;font-weight:600;color:var(--ink);position:relative;z-index:1;min-height:32px}
+html body .mr-workspace-editorial .mr-today-summary button:hover{text-decoration:underline;text-underline-offset:3px}
+html body .mr-workspace-editorial .daybanner{background:var(--theme-banner,var(--mr-highlight));border-radius:28px;min-height:200px;display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,30%);align-items:center;gap:15px}
+html body .mr-workspace-editorial .daybanner .dayart{width:100%!important;min-width:0;margin:0!important;min-height:145px}
+html body .mr-workspace-editorial .dayart>svg{max-width:100%;max-height:165px;transition:transform .5s}
+html body .mr-workspace-editorial .daybanner:hover .dayart>svg{transform:translateY(-4px)}
+html body .mr-workspace-editorial .todaygrid{gap:clamp(16px,2.5vw,32px);align-items:start}
+html body .mr-workspace-editorial .todayleft,html body .mr-workspace-editorial .todayright{min-width:0}
+html body .mr-workspace-editorial .todayleft{border:1px solid var(--mr-edge);background:var(--mr-layer);padding:clamp(18px,2.5vw,30px);border-radius:28px}
+html body .mr-workspace-editorial .todayright .financebox{padding:24px;border-radius:27px;border:1px solid var(--mr-edge)}
+html body .mr-workspace-editorial .todayright .blanknote{border-radius:24px;min-height:115px}
+html body .mr-workspace-editorial .sectionheading h2{font-size:21px;line-height:1.25}
+html body .mr-workspace-editorial .sectionheading{gap:12px;align-items:center}
+html body .mr-workspace-editorial .taskrow,html body .mr-workspace-editorial .eventrow{transition:background .2s,border-color .2s;border-radius:14px}
+html body .mr-workspace-editorial .eventrow:hover,html body .mr-workspace-editorial .taskrow:hover{background:color-mix(in srgb,var(--paper) 85%,var(--accent) 15%)}
+html body .mr-workspace-editorial .emptycompact{padding-block:25px}
+html body .mr-workspace-editorial .emptycompact svg{width:clamp(95px,16vw,145px);height:auto}
+html body .mr-workspace-editorial .notesgrid .note{min-height:160px}
+html body .mr-workspace-editorial .financebox .progress i,html body .mr-workspace-editorial .dayticks span.filled{animation:mr-fill .7s var(--mr-motion) both;transform-origin:left}
+@keyframes mr-fill{from{scale:.2 1}to{scale:1 1}}
+html body .landing .hero{min-height:min(740px,calc(100svh - 90px))}
+html body .landing .herovisual{isolation:isolate;overflow:visible}
+html body .landing .herovisual>.mr-landing-orbit{position:absolute;inset:-6%;width:112%;height:112%;color:var(--ink);z-index:0;pointer-events:none;animation:mr-orbit-arrive 1.5s var(--mr-motion,cubic-bezier(.2,.8,.2,1)) both}
+.mr-orbit-dot{transform-origin:280px 280px;animation:mr-orbit-spin 32s linear infinite}
+@keyframes mr-orbit-spin{to{transform:rotate(360deg)}}@keyframes mr-orbit-arrive{from{opacity:0;rotate:-12deg;scale:.9}to{opacity:1;rotate:0deg;scale:1}}
+html body .landing .previewpaper{z-index:2;box-shadow:0 20px 55px #0003}
+html body .landing .floatingnote{z-index:3}
+html body .landing .mr-feature-ribbon{gap:clamp(12px,3vw,45px);background:var(--theme-banner,var(--paper));padding-block:26px;border-block:1px solid var(--line)}
+html body .landing .mr-feature-ribbon span{font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px}
+html body .landing #como .features{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+html body .landing #como .features article{min-height:330px;justify-content:flex-start}
+html body .landing #como .features article>.organizing-illustration{max-height:205px;width:100%;margin:0 0 22px}
+html body .landing #como .features article h3{margin-bottom:10px}
+html body .landing #planos>.quiet-illustration{width:min(260px,36%);max-height:190px}
+html body .authpage .authsheet{border-radius:30px;padding:clamp(25px,4vw,48px)}
+html body .authpage .authsheet :is(input,select){min-height:48px;border-radius:14px}
+html body .authpage .authsheet .primary{border-radius:999px;min-height:49px}
+@media(max-width:1000px){html body .landing #como .features{grid-template-columns:1fr 1fr}html body .landing #como .features article:last-child{grid-column:1/-1}}
+@media(max-width:760px){html body .mr-workspace-editorial .content{padding:18px 15px 100px}html body .mr-workspace-editorial .mr-page-scene{grid-template-columns:minmax(0,1fr) minmax(0,29%);gap:10px;min-height:0;padding:22px 18px!important;border-radius:26px 26px 45px 26px}html body .mr-workspace-editorial .mr-page-scene h1{font-size:clamp(29px,7vw,43px);line-height:1.13}html body .mr-workspace-editorial .mr-page-scene p{font-size:13px}html body .mr-workspace-editorial .mr-scene-art>svg{max-height:125px!important}html body .mr-workspace-editorial .mr-today-summary{gap:7px;margin-bottom:18px}html body .mr-workspace-editorial .mr-today-summary>div{padding:12px 8px;border-radius:16px}html body .mr-workspace-editorial .mr-today-summary>div>span{font-size:11px;min-height:28px}html body .mr-workspace-editorial .mr-today-summary strong{font-size:34px}html body .mr-workspace-editorial .mr-today-summary button{font-size:10px;gap:3px;line-height:1.25}html body .mr-workspace-editorial .mr-today-summary button svg{width:11px}html body .mr-workspace-editorial .daybanner{padding:20px;min-height:0;border-radius:23px}html body .mr-workspace-editorial .daybanner .dayart{min-height:100px}html body .mr-workspace-editorial .todaygrid{grid-template-columns:1fr}html body .mr-workspace-editorial .todayleft{padding:17px;border-radius:23px}html body .landing .hero{min-height:0}html body .landing #como .features{grid-template-columns:1fr}html body .landing #como .features article{min-height:0}html body .landing #como .features article:last-child{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){html body .mr-workspace-editorial *,html body .landing .mr-landing-orbit,html body .landing .mr-landing-orbit *{animation:none!important;transition:none!important}}
