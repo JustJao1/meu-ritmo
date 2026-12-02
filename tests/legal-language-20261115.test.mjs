@@ -43,3 +43,13 @@ test('Portuguese remains the canonical fallback if a translation is unavailable'
  assert.match(translations,/pair\?\.\[0\]\|\|children/);
  assert.match(translations,/pair\?\.\[1\]\|\|children/);
 });
+
+
+test('privacy policy accurately describes consent-based first-party analytics in all languages',()=>{
+ assert.match(page,/estatísticas próprias de navegação, enviadas ao Supabase/);
+ assert.match(page,/30 minutos de inatividade/);
+ assert.match(translations,/first-party navigation analytics sent to Supabase/);
+ assert.match(translations,/estadísticas propias de navegación enviadas a Supabase/);
+ assert.doesNotMatch(page,/Google Analytics só carrega/);
+ assert.match(read('components/analytics.tsx'),/location.pathname==='\/'&&cookieChoices\(\).analytics/);
+});
