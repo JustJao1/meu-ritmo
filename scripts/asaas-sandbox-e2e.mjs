@@ -26,7 +26,7 @@ async function asaas(path,method='GET',body){
  if(!res.ok){
   // Print only provider validation codes and a redacted description.
   // Never print request payloads, payer identifiers, account data or API keys.
-  if(path==='/checkouts'&&Array.isArray(data.errors)){
+  if((path==='/checkouts'||path.endsWith('/refund'))&&Array.isArray(data.errors)){
    const safe=data.errors.slice(0,4).map(item=>{
     const code=String(item.code||'').replace(/[^a-zA-Z0-9_]/g,'').slice(0,50);
     const description=String(item.description||'').replace(/\b\d{11,14}\b/g,'[identificador]')
@@ -35,7 +35,7 @@ async function asaas(path,method='GET',body){
      .slice(0,170);
     return {code,description};
    });
-   console.error('Validação do checkout Asaas Sandbox:',JSON.stringify(safe));
+   console.error('Diagnóstico da API Asaas Sandbox:',JSON.stringify(safe));
   }
   fail('Asaas '+method+' '+path.split('?')[0]+' retornou HTTP '+res.status);
  }
@@ -82,6 +82,7 @@ const now=Math.floor(Date.now()/1000);
 let subscriptionId=null;
 let paymentId=null;
 let refundResult='não iniciado';
+let standalonePixId=null;
 let reachedWebhook=false;
 try{
  // Asaas documentation provides this artificial validation CPF. Never use a real user.
@@ -126,6 +127,13 @@ try{
  if(!['CONFIRMED','RECEIVED'].includes(confirmed.status))
   fail('Sandbox não confirmou o pagamento simulado.');
  const check=await asaas('/payments/'+encodeURIComponent(paymentId));
+ log('Forma da cobrança simulada no Asaas',String(check.billingType||'não informada'));
+ if(check.billingType==='BOLETO'||check.billingType==='PIX'){
+  try{
+   const pix=await asaas('/payments/'+encodeURIComponent(paymentId)+'/pixQrCode');
+   log('QR Pix da fatura recorrente',pix?.payload?'disponível':'não informado');
+  }catch{log('QR Pix da fatura recorrente','indisponível nesta conta de testes');}
+ }
  if(!['CONFIRMED','RECEIVED'].includes(check.status))
   fail('Consulta de pagamento não refletiu a confirmação simulada.');
  log('Pagamento simulado confirmado','OK; nenhum dinheiro real');
@@ -159,6 +167,24 @@ try{
   fail('Cancelamento perdeu o período já pago.');
  log('Cancelamento e preservação do período pago','OK');
 
+ // Give the isolated Sandbox balance room for Pix fees. A full refund returns
+ // the gross amount while the payment net amount excludes non-refundable fees.
+ // This synthetic charge has no connection to user subscriptions or real money.
+ try{
+  const credit=await asaas('/payments','POST',{
+   customer:customer.id,billingType:'PIX',value:10.00,dueDate:new Date().toISOString().slice(0,10),
+   description:'Saldo ficticio para estorno de homologacao',externalReference:'mr_sandbox_balance_'+randomUUID()
+  });
+  if(!/^pay_[A-Za-z0-9_-]{1,90}$/.test(credit.id||''))fail('Cobrança de saldo fictício sem ID válido.');
+  const funded=await asaas('/sandbox/payment/'+encodeURIComponent(credit.id)+'/confirm','POST',{});
+  if(!['CONFIRMED','RECEIVED'].includes(funded.status))fail('Saldo fictício não pôde ser confirmado.');
+  standalonePixId=credit.id;
+  const creditState=await asaas('/payments/'+encodeURIComponent(credit.id));
+  log('Forma da cobrança Pix avulsa',String(creditState.billingType||'não informada'));
+  log('Saldo de teste para o estorno','adicionado apenas ao Asaas Sandbox');
+ }catch(error){
+  console.warn('::warning title=Saldo fictício para teste::O reforço de saldo da conta Sandbox não foi confirmado.');
+ }
  // Refund is attempted on the isolated charge. Sandbox may reject if balance is
  // insufficient for fees; such a result is reported as pending instead of claiming success.
  try{
@@ -177,14 +203,80 @@ try{
   }
  }catch(error){
   if(/Asaas POST .*\/refund retornou HTTP 400/.test(error.message))
-   refundResult='indisponível por saldo ou regra de Sandbox; consultar Asaas';
+   refundResult='não homologado: cobrança classificada como '+String(check.billingType||'não informada')+' pelo Asaas Sandbox';
   else throw error;
  }
- log('Estorno Pix Sandbox',refundResult);
+ if(check.billingType==='BOLETO'){
+  // Boleto refunds use a separate provider workflow. It issues a link for
+  // the payer's bank details; it does not refund automatically.
+  try{
+   const response=await asaas('/payments/'+encodeURIComponent(paymentId)+'/bankSlip/refund','POST',{});
+   const link=new URL(String(response.requestUrl||''));
+   if(link.protocol!=='https:'||!/(^|\.)asaas\.com$/.test(link.hostname))
+    fail('Asaas não retornou endereço de solicitação de estorno válido.');
+   refundResult='solicitação de estorno por boleto aberta; conclusão depende de dados do pagador';
+  }catch(error){
+   console.warn('::warning title=Estorno de boleto pendente::A solicitação não pôde ser iniciada ou falta permissão da chave Sandbox.');
+  }
+ }
+ log('Estorno da fatura recorrente',refundResult);
+ // Separately validate refund of a genuine PIX charge. A recurring invoice
+ // reported as BOLETO cannot be treated as a PIX refund just because the
+ // underlying subscription was originally requested with billingType PIX.
+ if(standalonePixId){
+  const separate=await asaas('/payments/'+encodeURIComponent(standalonePixId));
+  if(separate.billingType==='PIX'){
+   try{
+    await asaas('/payments/'+encodeURIComponent(standalonePixId)+'/refund','POST',{description:'Estorno Pix avulso apenas para homologacao'});
+    const result=await asaas('/payments/'+encodeURIComponent(standalonePixId));
+    log('Estorno Pix avulso Sandbox',Array.isArray(result.refunds)?result.refunds.map(x=>x.status||'indefinido').join(', '):'solicitado; confirmação pendente');
+   }catch(error){
+    log('Estorno Pix avulso Sandbox','recusado pela API; requer conferência');
+   }
+  }else{
+   log('Estorno Pix avulso Sandbox','não homologado: cobrança retornou '+String(separate.billingType||'sem tipo'));
+  }
+ }
  if(refundResult!=='reconciliado no Worker')
   console.warn('::warning title=Estorno do Asaas Sandbox pendente::O teste do estorno não concluiu. Não habilite cobranças reais antes de validar reembolso integral, parcial e conciliação.');
- log('RESULTADO',refundResult==='reconciliado no Worker'?'Pix, webhook, cancelamento e estorno homologados':'Pix, webhook e cancelamento homologados; estorno requer conferência');
+ log('RESULTADO',refundResult==='reconciliado no Worker'?'Assinatura, webhook, cancelamento e estorno homologados':'Assinatura simulada, webhook e cancelamento homologados; cobrança inicial é boleto e estorno recorrente requer conferência');
  
+ // Separate API-side card test with official Sandbox-only test numbers.
+ // Hosted recurring Checkout still requires a browser journey to validate.
+ try{
+  const sampleYear=String(new Date().getUTCFullYear()+3);
+  const holder={name:'Pagador Teste Sandbox',email:'pagador@exemplo.test',
+   cpfCnpj:'24971563792',postalCode:'01001000',addressNumber:'100',
+   addressComplement:'Teste',phone:'11999999999',mobilePhone:'11999999999'};
+  async function cardAttempt(number){
+   const resp=await fetch(base+'/payments',{
+    method:'POST',headers:{access_token:e.ASAAS_API_KEY,Accept:'application/json',
+      'Content-Type':'application/json','User-Agent':'MeuRitmo-Sandbox-E2E/1.0'},
+    body:JSON.stringify({customer:customer.id,billingType:'CREDIT_CARD',value:7.91,
+      dueDate:new Date().toISOString().slice(0,10),
+      description:'Homologacao de cartao avulso, apenas Sandbox',
+      creditCard:{holderName:'Pagador Teste Sandbox',number,expiryMonth:'12',expiryYear:sampleYear,ccv:'123'},
+      creditCardHolderInfo:holder,remoteIp:'203.0.113.10'
+    }),signal:AbortSignal.timeout(45000)
+   });
+   const result=await resp.json().catch(()=>({}));
+   return {http:resp.status,status:typeof result.status==='string'?result.status:'não informado',
+     id:typeof result.id==='string'?result.id:null};
+  }
+  const accepted=await cardAttempt('4444444444444444');
+  log('Cartão aprovado Sandbox API',accepted.http+' / '+accepted.status);
+  const declined=await cardAttempt('5184019740373151');
+  const declinedVisa=await cardAttempt('4916561358240741');
+  log('Cartão de recusa Mastercard Sandbox API',declined.http+' / '+declined.status);
+  log('Cartão de recusa Visa Sandbox API',declinedVisa.http+' / '+declinedVisa.status);
+  if(![200,201].includes(accepted.http)||!['CONFIRMED','RECEIVED'].includes(accepted.status))
+   console.warn('::warning title=Cartão Sandbox pendente::A API não confirmou o cartão fictício de aprovação.');
+  for(const result of [declined,declinedVisa])
+   if([200,201].includes(result.http)&&['CONFIRMED','RECEIVED'].includes(result.status))
+    console.warn('::warning title=Recusa do cartão não homologada::O Asaas confirmou um cartão que a documentação lista como destinado à recusa. Não ativar cobranças reais.');
+ }catch(err){
+  console.warn('::warning title=Cartão Sandbox pendente::A transação fictícia não foi totalmente homologada.');
+ }
  // Test the hosted recurring card Checkout with a synthetic payer, without
  // providing a card number or completing a card payment. Only Sandbox.
  const cardOrderId=randomUUID();
@@ -196,7 +288,6 @@ try{
   const checkout=await asaas('/checkouts','POST',{
    billingTypes:['CREDIT_CARD'],chargeTypes:['RECURRENT'],
    minutesToExpire:10,externalReference:cardOrderId,
-   customer:customer.id,
    callback:{
     successUrl:worker+'/app?billing=awaiting_webhook',
     cancelUrl:worker+'/app?billing=canceled',
@@ -211,14 +302,14 @@ try{
   await query("INSERT INTO asaas_orders(id,user_id,plan_code,base_price_cents,first_price_cents,status,created_at) VALUES (?,?,?,?,?,?,?)",
    [cardOrderId,userId,'pro_month',2990,2990,'pending',cardNow]);
   await query("INSERT INTO asaas_card_checkouts(order_id,checkout_id,customer_id,status,created_at,updated_at) VALUES (?,?,?,?,?,?)",
-   [cardOrderId,hostedCheckoutId,customer.id,'ACTIVE',cardNow,cardNow]);
+   [cardOrderId,hostedCheckoutId,'','ACTIVE',cardNow,cardNow]);
   log('Checkout recorrente hospedado de cartão','criado no Asaas Sandbox sem dados de cartão');
   const sendCardEvent=async(eventName,status)=>{
    const response=await fetch(worker+'/api/billing/webhook/asaas',{
     method:'POST',
     headers:{'asaas-access-token':e.SANDBOX_ASAAS_WEBHOOK_TOKEN,'Content-Type':'application/json'},
     body:JSON.stringify({id:'evt_mr_card_'+randomUUID(),event:eventName,
-     checkout:{id:hostedCheckoutId,customer:customer.id,status,billingTypes:['CREDIT_CARD'],chargeTypes:['RECURRENT']}}),
+     checkout:{id:hostedCheckoutId,customer:null,status,billingTypes:['CREDIT_CARD'],chargeTypes:['RECURRENT']}}),
     signal:AbortSignal.timeout(20000)
    });
    if(!response.ok)fail('Webhook de checkout '+eventName+' retornou HTTP '+response.status);
