@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /admin
+Disallow: /api/
+Disallow: /pagar
+Disallow: /entrar
+Disallow: /confirmar-email
+Disallow: /recuperar-senha
+Disallow: /nova-senha
+Disallow: /sair
+Sitemap: https://meuritmo.net/sitemap.xml
