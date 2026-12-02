@@ -365,3 +365,49 @@
 .adminshell .adminextras .promolist .promotoggle:hover{
   color:var(--theme-accent-readable,var(--ink));
 }
+
+/* Plan principles are also rendered in a dialog outside .appframe.
+   Keep their palette and typography attached to the component in every context. */
+.plancomparison .planprinciples{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:16px;
+  margin:26px 0 0;
+}
+.plancomparison .planprinciples > div{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  min-width:0;
+  padding:19px 20px;
+  border-radius:12px;
+  background:color-mix(in srgb,var(--paper) 95%,var(--ink) 5%) !important;
+  border:1px solid color-mix(in srgb,var(--ink) 22%,var(--paper)) !important;
+  color:var(--ink) !important;
+}
+.plancomparison .planprinciples > div > svg{
+  flex:none;
+  width:22px;
+  height:22px;
+  color:var(--ink) !important;
+}
+.plancomparison .planprinciples > div > p{
+  margin:0;
+  font-size:14px !important;
+  line-height:1.6;
+  color:color-mix(in srgb,var(--ink) 88%,var(--paper)) !important;
+  overflow-wrap:anywhere;
+}
+.plancomparison .planprinciples > div > p > strong{
+  display:block;
+  margin:0 0 4px;
+  font-size:14px !important;
+  line-height:1.45;
+  font-weight:700;
+  color:var(--ink) !important;
+}
+@media(max-width:650px){
+  .plancomparison .planprinciples{grid-template-columns:1fr}
+  .plancomparison .planprinciples > div{padding:16px}
+}
