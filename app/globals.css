@@ -736,3 +736,92 @@ input[type="search"]:focus-visible{outline:2px solid var(--accent);outline-offse
 .earlyaccessnotice strong{font-size:17px;letter-spacing:-.2px}
 .earlyaccessnotice p{font-size:13px;line-height:1.65;margin:7px 0 0;color:color-mix(in srgb,var(--ink,#2b302b) 85%,var(--paper,#faf9f5))}
 @media(max-width:600px){.earlyaccessbar{font-size:12px;padding:11px 14px}.earlyaccessnotice{padding:17px}}
+
+/* Aviso de acesso antecipado: fechamento acessível e responsivo */
+.earlyaccessbar{display:flex;align-items:center;justify-content:center;gap:12px;padding-right:48px;padding-left:48px}
+.earlyaccessbar>span{display:block;text-align:center}
+.earlyaccessbar .earlyaccessclose{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer;opacity:.75}
+.earlyaccessbar .earlyaccessclose:hover{background:color-mix(in srgb,currentColor 10%,transparent);opacity:1}
+.earlyaccessbar .earlyaccessclose:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:600px){.earlyaccessbar{padding-left:36px;padding-right:42px}.earlyaccessbar .earlyaccessclose{right:5px}}
+
+/* Previsão do tempo — integrada aos temas existentes */
+.mrweather{position:relative;display:inline-flex;align-items:center;min-width:0;color:var(--ink)}
+.mrweather-trigger{display:inline-flex;align-items:center;gap:7px;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:12px;padding:9px 12px;background:color-mix(in srgb,var(--paper) 90%,var(--ink) 10%);color:var(--ink);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.mrweather-trigger:hover{border-color:var(--accent)}
+.mrweather-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(365px,calc(100vw - 26px));max-height:min(620px,75vh);overflow:auto;z-index:200;padding:18px;border-radius:18px;background:var(--paper);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:0 16px 45px #0002;text-align:left;font-size:13px}
+.mrweather-heading,.mrweather-search{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.mrweather-heading{margin-bottom:14px;font-size:15px}
+.mrweather-heading button,.mrweather-search button{display:grid;place-items:center;flex-shrink:0;width:32px;height:32px;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.mrweather-search input{min-width:0;flex:1;height:34px;padding:0 10px;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:9px;background:var(--paper);color:var(--ink)}
+.mrweather-results{display:grid;gap:2px;margin-top:6px}
+.mrweather-results button{padding:9px;text-align:left;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+.mrweather-results button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.mrweather-now{display:flex;flex-direction:column;gap:5px;margin:16px 0}
+.mrweather-now strong{font-size:36px;line-height:1.15;font-weight:700}
+.mrweather-now small,.mrweather-days small,.mrweather-credit{opacity:.7}
+.mrweather-days{display:grid;gap:0}
+.mrweather-days>div{display:grid;grid-template-columns:72px 1fr auto;align-items:center;gap:6px;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.mrweather-days>div small{grid-column:2/4}
+.mrweather-credit{display:block;margin-top:12px;font-size:10px}
+.mrweather-public{display:flex;justify-content:flex-end;padding:8px max(24px,calc((100vw - 1200px)/2));position:relative;z-index:20}
+@media(max-width:650px){.mrweather-trigger{padding:8px}.mrweather-trigger span{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrweather-panel{position:fixed;top:85px;left:13px;right:13px;width:auto;max-height:75vh}.mrweather-public{padding:10px 20px}.topactions .mrweather-trigger span{max-width:85px}}
+
+/* Espaçamento dos controles de busca */
+.topactions{gap:12px}
+.topsearchbtn{margin-right:4px}
+.topactions>.mrweather{margin-right:8px}
+@media(max-width:650px){.topactions{gap:9px}.topactions>.mrweather{margin-right:4px}}
+
+/* Comunidade: separar campo de busca, ação principal e atualização */
+.communitysearch{display:flex;align-items:center;gap:12px!important;max-width:760px;padding:10px!important;box-sizing:border-box}
+.communitysearch>label{flex:1 1 auto;min-width:0;margin:0!important}
+.communitysearch>.secondary{flex:0 0 auto;margin:0!important;min-width:82px}
+.communitysearch>.iconbtn{flex:0 0 40px;width:40px;height:40px;min-width:40px;margin:0!important;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:600px){.communitysearch{gap:9px!important;padding:9px!important;flex-wrap:wrap}.communitysearch>label{flex:1 1 100%}.communitysearch>.secondary{flex:1 1 auto}.communitysearch>.iconbtn{flex:0 0 42px}}
+
+
+/* Preferência de tipografia de títulos: aplicada depois dos estilos dos temas.
+   O seletor usa a preferência do usuário sem modificar cores nem layout. */
+:root[data-title-style="sans"] .content h1,
+:root[data-title-style="sans"] .content h2,
+:root[data-title-style="sans"] .content h3,
+:root[data-title-style="sans"] .modal h1,
+:root[data-title-style="sans"] .modal h2,
+:root[data-title-style="sans"] .modal h3{
+  font-family:Manrope,'DM Sans',sans-serif;
+  font-style:normal;
+}
+:root[data-title-style="editorial"] .content h1,
+:root[data-title-style="editorial"] .content h2,
+:root[data-title-style="editorial"] .content h3,
+:root[data-title-style="editorial"] .modal h1,
+:root[data-title-style="editorial"] .modal h2,
+:root[data-title-style="editorial"] .modal h3{
+  font-family:Georgia,'Times New Roman',serif;
+  font-weight:400;
+  font-style:normal;
+  letter-spacing:-.025em;
+}
+
+/* Tipografia de títulos do painel: a preferência controla também títulos fora de .content. */
+:root[data-title-style="editorial"] .pageheading h1,
+:root[data-title-style="editorial"] .content :is(h1,h2,h3),
+:root[data-title-style="editorial"] .modal :is(h1,h2,h3),
+:root[data-title-style="editorial"] .panel :is(h1,h2,h3){font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.025em}
+:root[data-title-style="sans"] .pageheading h1,
+:root[data-title-style="sans"] .content :is(h1,h2,h3),
+:root[data-title-style="sans"] .modal :is(h1,h2,h3),
+:root[data-title-style="sans"] .panel :is(h1,h2,h3){font-family:Manrope,'DM Sans',sans-serif;font-style:normal}
+
+/* Prévia imediata da escolha de fonte no estúdio de aparência */
+.titlefontpreview{display:flex;flex-direction:column;gap:9px;padding:18px 20px;margin:12px 0 24px;border:1px solid var(--line,#d9ded5);border-radius:9px;background:var(--paper,#fff);color:var(--ink,#293029)}
+.titlefontpreview>span{font-size:11px;font-weight:600;opacity:.75}
+.titlefontpreview>strong{display:block;font-size:clamp(24px,3vw,35px);line-height:1.2;overflow-wrap:anywhere}
+.titlefontpreview>small{font-size:11px;opacity:.7}
+
+/* Administration entry follows the active appearance instead of forcing green. */
+.adminentry{background:var(--paper)!important;border-color:var(--line)!important;color:var(--ink)!important}
+.adminentry small{color:var(--muted)!important}
+.adminshortcut{color:inherit}
+.mobile-admin-link{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 36px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--paper)}
