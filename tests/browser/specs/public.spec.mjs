@@ -12,6 +12,11 @@ async function openAuth(page,path){
   // Server-rendered controls appear before React attaches event handlers.
   // The auth channel request is initiated by the mounted component's effect.
   await Promise.all([page.waitForResponse(r=>new URL(r.url()).pathname==='/api/auth/channels'&&r.ok()),page.goto(path)]);
+  // A fresh visitor must be able to reject optional analytics before using auth controls.
+  const consent=page.getByRole('button',{name:'Não permitir estatísticas',exact:true});
+  await expect(consent).toBeVisible();
+  await consent.click();
+  await expect(page.locator('.cookiebanner')).toHaveCount(0);
 }
 test('landing page renders and does not overflow',async({page})=>{
   const response=await page.goto('/');
