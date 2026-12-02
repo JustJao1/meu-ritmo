@@ -3,6 +3,10 @@ import {useEffect,useState} from 'react';
 export type Locale='pt-BR'|'en'|'es';
 export const languageNames:Record<Locale,string>={'pt-BR':'Português (Brasil)',en:'English',es:'Español'};
 const translations:Record<string,[string,string]>={
+"Ajude a melhorar o Meu Ritmo":["Help improve Meu Ritmo","Ayuda a mejorar Meu Ritmo"],
+"As estatísticas de visita ajudam a identificar o que funciona e o que precisa melhorar. Participar é opcional; seu acesso não muda.":["Visit statistics help identify what works and what needs improvement. Participation is optional; your access does not change.","Las estadísticas de visitas ayudan a identificar qué funciona y qué necesita mejorar. Participar es opcional; tu acceso no cambia."],
+"Permitir estatísticas":["Allow analytics","Permitir estadísticas"],
+"Não permitir estatísticas":["Decline analytics","No permitir estadísticas"],
 "Análise: permitir estatísticas próprias de navegação na apresentação.":["Analytics: allow first-party navigation statistics on the public site.","Análisis: permitir estadísticas propias de navegación en la página pública."],
 "A análise não carrega em agenda, gastos, notas, cadastro ou administração. Não enviamos nomes, e-mails ou conteúdo pessoal. Sem publicidade. O identificador aleatório de análise dura até 90 dias.":["Analytics does not run in the calendar, expenses, notes, registration or administration. We do not send names, emails or personal content. No advertising. The random analytics identifier lasts up to 90 days.","El análisis no se activa en la agenda, gastos, notas, registro o administración. No enviamos nombres, correos electrónicos ni contenido personal. Sin publicidad. El identificador aleatorio de análisis dura hasta 90 días."],
 "Gastos previstos no mês":["Projected expenses for the month","Gastos previstos para el mes"],
